@@ -11,22 +11,23 @@ const mix = (a, b, t) => a + (b - a) * t;
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // Light on the showroom floor and tile colours for each section
-const LOOK = [
-  { glow: '#ff6b35', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#b8afa3'] },
-  { glow: '#4da3ff', tiles: ['#f4efe6', '#ff6b35'] },
-  { glow: '#a98bff', tiles: ['#4a443e', '#b8afa3', '#f4efe6', '#ff6b35'] },
-  { glow: '#4d6bff', tiles: ['#f4efe6', '#ff6b35', '#b8afa3'] },
-  { glow: '#ffb238', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#ffc93c'] },
-  { glow: '#ffc93c', tiles: ['#ffc93c', '#ff6b35', '#f4efe6'] },
-  { glow: '#35c98a', tiles: ['#f4efe6', '#b8afa3', '#4a443e', '#ddd6ca'] },
-  { glow: '#ff6b35', tiles: ['#ff6b35', '#f4efe6', '#ff9a73'] },
-  { glow: '#ff8d70', tiles: ['#f4efe6', '#ff6b35'] },
+const LOOK = [                                                                          // a colour ending in ! is neon and gives off light
+  { glow: '#19e3ff', tiles: ['#dfe6f2', '#19e3ff!', '#2b3350', '#ff2e88!'] },
+  { glow: '#7a5cff', tiles: ['#aeb8cf', '#ff2e88!', '#323c5e', '#19e3ff!'] },
+  { glow: '#ff2e88', tiles: ['#dfe6f2', '#19e3ff!', '#46527c', '#ff2e88!'] },
+  { glow: '#4d6bff', tiles: ['#5a69a6', '#19e3ff!', '#cfd8ea'] },
+  { glow: '#ff2e88', tiles: ['#aab5d3', '#ff2e88!', '#2b3350', '#ffd23f!'] },
+  { glow: '#ffc93c', tiles: ['#ffc93c', '#ff2e88!', '#f4efe6'] },
+  { glow: '#7a5cff', tiles: ['#dfe6f2', '#19e3ff!', '#2b3350', '#ffd23f!'] },
+  { glow: '#35f0a0', tiles: ['#cfd8ea', '#7f8cb0', '#2b3350', '#b4c0da'] },
+  { glow: '#7a5cff', tiles: ['#6a4dff', '#19e3ff!', '#a08cff'] },
+  { glow: '#19e3ff', tiles: ['#cfd8ea', '#ff2e88!'] },
   { glow: '#4da3ff', tiles: ['#0a66c2', '#f4efe6'] },                                    // LinkedIn and Substack logos, from the contact cards
   { glow: '#ff6719', tiles: ['#ff6719'] },
 ];
-const FILE = 6;                                                                         // the section with the rule check
+const FILE = 7;                                                                         // the section with the rule check
 // The insurtech file, one step at a time: the words, and how the four marked rows of the file light up
-const ROWS = ['#ffc93c', '#6fd6a0', '#ff5b35', '#ff6b35'];                              // warning, pass, missing, signature
+const ROWS = ['#ffd23f!', '#35f0a0!', '#ff3b5c!', '#19e3ff!'];                              // warning, pass, missing, signature
 const STEP = [
   ['“One at-fault accident in 2024.” “$2 million liability is good.” Nobody mentions uninsured cover.', [0, 0, 0, 0]],
   ['MeetPilot pulls out each fact and links it to the line where it was said.', [1, 1, 0, 0]],
@@ -36,7 +37,7 @@ const STEP = [
 
 // Each product skill: a real example, the section it comes from, and the colour of the piece that snaps in
 const SENSE = [
-  ['Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.', '#aid', '#ff5b35'],
+  ['Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.', '#aid', '#ff2e88'],
   ['AI meeting notes was a crowded market. I pointed MeetPilot at what happens after the meeting, and cut the rest.', '#meetpilot', '#6fd6a0'],
   ['AI is fast but can misread a meeting. In MeetPilot it only suggests, and a person approves.', '#meetpilot', '#6f8cff'],
   ['At actyv.ai, I used customer interviews and funnel data to decide what to build next.', '#finance', '#ffc93c'],
@@ -49,11 +50,11 @@ const say = (el, text) => {
 // The journey, in Experience: each year tells one part of the story and builds that work in the 3D room.
 // It plays once by itself. Picking a year, or leaving the section, hands control back to the visitor.
 const TALE = [
-  ['I trained as an engineer, then joined a startup and helped take a fintech product from idea to launch.', '#finance', 'See this work'],
-  ['Next, I listened to aid teams in four countries. We replaced their workarounds with one platform.', '#aid', 'See this work'],
-  ['At Vertafore, I turned strict payment rules into a plan Legal, Risk and engineering agreed on. We delivered early.', '#work', 'See this work'],
-  ['After my MBA in Vancouver, I started building AI tools where a person makes the final decision.', '#projects', 'See this work'],
-  ['New industry, same habit: listen first, then launch. Your product could be next.', '#contact', 'Let’s talk'],
+  ['I’m a product person. I find the real problem, then help the team build the right thing.', '#sense', 'How I think'],
+  ['I’ve done that in fintech, non-profit and insurance.', '#work', 'See my work'],
+  ['Then I did my MBA in Vancouver.', '#mba', 'About my MBA'],
+  ['Now I’m building AI projects to grow my skills.', '#projects', 'See my projects'],
+  ['Next, I’m looking for a product role.', '#contact', 'Let’s talk'],
 ];
 let here = -1;                                                                          // the section on screen
 let tell = -1;                                                                          // the object the story is showing, -1 for the section's own
@@ -98,11 +99,11 @@ function start() {
   camera.position.set(0, 2.4, 16);
 
   // Studio light: one key light with shadow, plus soft boxes baked into reflections
-  const key = new THREE.DirectionalLight('#fff3e2', 2.5); key.position.set(-6, 11, 9); key.castShadow = true;
+  const key = new THREE.DirectionalLight('#eaf0ff', 2); key.position.set(-6, 11, 9); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = .03;
   Object.assign(key.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 40 });
-  scene.add(key, new THREE.HemisphereLight('#fff', '#3a2f28', .25));
-  { const room = new THREE.Scene(); room.background = new THREE.Color('#2a2725');
+  scene.add(key, new THREE.HemisphereLight('#b9c6ff', '#1a1030', .4));
+  { const room = new THREE.Scene(); room.background = new THREE.Color('#1c2036');
     const box = (x, y, z, w, h, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
     box(0, 9, 0, 9, 9, 5); box(-9, 3, 4, 4, 9, 4); box(9, 2, 5, 2, 9, 3); box(0, 1, -9, 12, 4, 1.5);
     const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(room, .03).texture; p.dispose(); }
@@ -116,15 +117,37 @@ function start() {
       c.copy(v).clampScalar(-l, l); v.sub(c).normalize();
       n.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, c.x + v.x * r, c.y + v.y * r, c.z + v.z * r);
     } }
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .26, metalness: .08, envMapIntensity: .75 }), N);
+  // Neon tiles carry a colour brighter than white; the shader turns that into light. A soft scan line also passes over every object.
+  const paint = c => { const k = new THREE.Color(c.replace('!', '')); return c.endsWith('!') ? k.multiplyScalar(2.2 / Math.max(k.r, k.g, k.b)) : k; };
+  const neon = { glow: { value: .8 }, scan: { value: 9 } };
+  const lit3d = m => { m.onBeforeCompile = p => {
+    p.uniforms.uGlow = neon.glow; p.uniforms.uScan = neon.scan;
+    p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = (instanceMatrix * vec4(transformed, 1.)).y;');
+    p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp; uniform float uGlow, uScan;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat top = max(vColor.r, max(vColor.g, vColor.b)), hot = smoothstep(1.1, 2., top); diffuseColor.rgb /= max(1., top);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor / max(1., top) * hot * uGlow + vec3(.05, .55, .7) * exp(-pow((vUp - uScan) * 5., 2.)) * .55;');
+  }; return m; };
+  const mesh = new THREE.InstancedMesh(geo, lit3d(new THREE.MeshStandardMaterial({ roughness: .3, metalness: .3, envMapIntensity: .7 })), N);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const spin = new THREE.Group(), stage = new THREE.Group(); spin.add(mesh); stage.add(spin); scene.add(stage);
   // The floor reflection is the same set of tiles, upside down and faint
-  const mirror = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .5, transparent: true, opacity: .16, envMapIntensity: .6 }), N);
+  const mirror = new THREE.InstancedMesh(geo, lit3d(new THREE.MeshStandardMaterial({ roughness: .5, transparent: true, opacity: .2, envMapIntensity: .6 })), N);
   mirror.frustumCulled = false; mirror.scale.y = -1; mirror.position.y = FLOOR * 2; mirror.instanceMatrix = mesh.instanceMatrix; spin.add(mirror);
 
-  // The rocket's flame: small glowing tiles that stream down from the engine
-  const FL = 70, flame = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), FL), glow = new THREE.PointLight('#ff7a3d', 0, 9, 1.4);
+  // The neon room: a grid on the floor, a far-off city, and coloured light from both sides
+  { const grid = new THREE.GridHelper(60, 50, '#2fc7e6', '#2fc7e6'); grid.position.y = -2.47; Object.assign(grid.material, { transparent: true, opacity: .2, depthWrite: false }); scene.add(grid);
+    scene.fog = new THREE.Fog('#0a0c1a', 19, 42);
+    const pink = new THREE.PointLight('#ff2e88', 90, 22, 1.6), cyan = new THREE.PointLight('#19e3ff', 90, 22, 1.6); pink.position.set(-7, 1.5, -3); cyan.position.set(7, 2.5, -2.5); scene.add(pink, cyan);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), z = new THREE.Vector3(), k = new THREE.Color(), towers = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#141a33' }), 44), lamps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial(), 260);
+    let n = 0;
+    for (let i = 0; i < 44; i++) {
+      const w = .9 + rnd() * 1.3, h = 2 + rnd() * rnd() * 9, x = (i - 21.5) * .72 + rnd() * .5, d = -9 - rnd() * 9; towers.setMatrixAt(i, m.compose(p.set(x, h / 2 - 2.5, d), q, z.set(w, h, 1)));
+      for (let j = 0; j < 7 && n < 260; j++) if (rnd() < .8) { lamps.setMatrixAt(n, m.compose(p.set(x + (Math.floor(rnd() * 4) - 1.5) * w * .22, rnd() * (h - .6) - 2.2, d + .52), q, z.set(.1, .16, 1))); lamps.setColorAt(n++, k.set(['#19e3ff', '#ff2e88', '#ffd23f', '#7a5cff'][Math.floor(rnd() * 4)]).multiplyScalar(.75)); }
+    }
+    lamps.count = n; towers.frustumCulled = lamps.frustumCulled = false; scene.add(towers, lamps); }
+
+  // The robot's engine: small glowing tiles that stream down from the engine
+  const FL = 70, flame = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), FL), glow = new THREE.PointLight('#19e3ff', 0, 9, 1.4);
   flame.frustumCulled = false; glow.position.set(0, FLOOR + .5, 0); spin.add(flame, glow);
 
   // ---------- arrangements: lists of {p:[x,y,z], s:[w,h,d], c:colour index, y,z: rotation, row} ----------
@@ -145,24 +168,52 @@ function start() {
   }
   const seg = (x, y, a, b, c, d) => { const t = clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); };
 
-  const rocket = () => solid((x, y, z) => {
-    y -= FLOOR; const r = Math.hypot(x, z), a = Math.abs(x), b = Math.abs(z);
-    const fin = Math.min(a, b) < .13 && Math.max(a, b) < 2.05 && y > .25 + (Math.max(a, b) - 1) * -.1 && y < 2.5 - (Math.max(a, b) - .9) * 1.15;
-    const wide = y < .3 ? -1 : y < .85 ? .62 : y < 3.7 ? 1.06 : y < 6.3 ? 1.06 * Math.sqrt(1 - ((y - 3.7) / 2.6) ** 2) : -1;
-    if (r > wide) return fin ? 1 : -1;
-    if (y < .85) return 2;
-    if (y > 5) return 1;
-    if (z > .5 && Math.hypot(x, y - 3.45) < .5) return Math.hypot(x, y - 3.45) < .32 ? 2 : 3;
-    return y > 1.05 && y < 1.35 ? 2 : 0;
-  }, [4.2, 6.4, 4.2]);
-  const jigsaw = () => solid((x, y, z) => {                                               // two pieces that lock together
-    y -= -.95; if (Math.abs(z) > .42) return -1;
-    const knob = (a, b, r = .5) => Math.hypot(x - a, y - b) < r;
-    if (knob(.4, 0)) return 0;
-    if (knob(-1.45, 2.2) || knob(3.2, 0)) return x < 0 ? 0 : 1;
-    if (Math.abs(x) > 2.85 || Math.abs(y) > 1.85 || knob(1.45, 1.75) || knob(-2.5, 0) || knob(-1.45, -1.75) || knob(1.45, -1.75)) return -1;
-    return x < 0 ? 0 : 1;
-  }, [7.6, 4.8, 1]);
+  const block = (x, y, z, w, h, d, r) => Math.hypot(Math.max(0, Math.abs(x) - w + r), Math.max(0, Math.abs(y) - h + r), Math.max(0, Math.abs(z) - d + r)) <= r;
+  const robot = () => solid((x, y, z) => {                                                // floats on one engine and waves
+    y += .9; const a = Math.abs(x), t = clamp((y + 1.7) / 2.3);
+    if (Math.hypot(x, y - 3.2, z) < .22) return 3;
+    if (a < .1 && Math.abs(z) < .1 && y > 2.6 && y < 3.1) return 2;
+    if (block(x, y - 1.75, z, 1.4, .95, 1, .45)) {
+      if (z < .62 || a > 1.12 || Math.abs(y - 1.75) > .56) return 0;
+      return Math.hypot((a - .52) / .8, y - 1.78) < .27 ? 1 : 2;
+    }
+    if (a < 1.68 && Math.hypot(y - 1.75, z) < .4) return 3;
+    if (a < .36 && Math.abs(z) < .36 && y > .5 && y < .9) return 2;
+    if (y > -1.7 && y < .6 && (a / (.55 + .75 * smooth(t))) ** 3 + (Math.abs(z) / (.45 + .4 * t)) ** 3 < 1) return z > 0 && Math.hypot(x, y + .02) < .3 ? 1 : y < -1.4 ? 2 : 0;
+    if (y > -2.1 && y <= -1.7 && Math.hypot(x, z) < .46) return 2;
+    const up = x > 0, arm = up ? seg(x, y, 1.72, .2, 2.3, .95) : seg(x, y, -1.72, .2, -2.02, -.85), hand = up ? Math.hypot(x - 2.42, y - 1.42, z - .1) : Math.hypot(x + 2.05, y + 1.3, z - .1);
+    return hand < .38 ? 2 : Math.hypot(arm, z) < .28 ? 0 : -1;
+  }, [5.8, 5.9, 2.4]);
+  const chip = () => solid((x, y, z) => {                                                 // its core changes with the skill you pick
+    y += .2; const a = Math.abs(x), b = Math.abs(y), m = Math.max(a, b), k = Math.min(a, b), pin = Math.abs(k / .62 % 1 - .5) < .27;
+    if (m < 1.02) return z > -.3 && z < .72 ? 1 : -1;
+    if (Math.abs(z) > .3) return -1;
+    if (m > 2.25) return m < 2.78 && k < 2.1 && pin && Math.abs(z) < .16 ? 0 : -1;
+    return z > .1 && (m < 1.24 || k < 1 && Math.abs(k / .62 % 1 - .5) < .13) ? 3 : 2;
+  }, [5.6, 5.6, 1.5]);
+  const GEAR = [[-1.15, -1.05, 1.6, 12, 0], [1.3, .55, 1.15, 9, .2], [.1, 2.35, .85, 7, .1]];   // x, y, radius, teeth, start angle
+  const gears = () => solid((x, y, z) => {
+    if (Math.abs(z) > .4) return -1;
+    for (let g = 0; g < 3; g++) {
+      const [cx, cy, r, n, s] = GEAR[g], d = Math.hypot(x - cx, y - cy);
+      if (d > r + .18 || d < r * .24 || d > r - .12 && Math.cos((Math.atan2(y - cy, x - cx) - s) * n) < 0) continue;
+      return g * 10 + (z > .1 && Math.abs(d / r - .6) < .1 ? g === 1 ? 3 : 1 : g === 1 ? 2 : 0);
+    }
+    return -1;
+  }, [6.2, 6.4, 1]).map(t => ({ ...t, g: Math.floor(t.c / 10), c: t.c % 10 }));
+  const graduate = () => solid((x, y, z) => {                                             // a robot head in a graduation cap
+    const a = Math.abs(x), Y = y + 1.05;
+    if (Math.abs(x - 2.32) < .11 && Math.abs(z - .3) < .11 && y > -.5 && y < .95) return 3;
+    if (Math.abs(x - 2.32) < .2 && Math.abs(z - .3) < .2 && y > -.85 && y <= -.5) return 3;
+    if (y > .8 && y < 1.1 && a + Math.abs(z) * 1.35 < 2.75) return a + Math.abs(z) * 1.35 > 2.5 ? 1 : 2;
+    if (y > .2 && y <= .8 && Math.hypot(x, z) < 1.35) return 2;
+    if (block(x, Y, z, 2, 1.4, 1.35, .6)) {
+      if (z < .95 || a > 1.6 || Math.abs(Y) > .85) return 0;
+      const d = Math.hypot(a - .78, Y - .02); return d > .26 && d < .52 && Y > 0 || Math.hypot(x, Y + .22) > .3 && Math.hypot(x, Y + .22) < .48 && Y < -.32 ? 1 : 2;
+    }
+    if (a < 2.2 && Math.hypot(Y, z) < .5) return 1;
+    return a < .7 && Math.abs(z) < .6 && Y < -1.3 && y > FLOOR ? 2 : -1;
+  }, [5.2, 4.3, 4.2]);
   function file() {
     const out = [], d = .148;
     for (const back of [0, 1]) for (let i = 0; i < 30; i++) for (let j = 0; j < 40; j++) {
@@ -211,15 +262,11 @@ function start() {
     });
     return out;
   }
-  const steps = () => solid((x, y, z) => {                                                // four jobs, four steps
-    const i = Math.floor((x + 3) / 1.5); y -= FLOOR;
-    return i < 0 || i > 3 || Math.abs(z) > 1.1 || y > (i + 1) * 1.2 ? -1 : i;
-  }, [6.2, 5, 2.4]);
   const bubble = () => solid((x, y, z) => {
     y -= .15; if (Math.abs(z) > .5) return -1;
     const r = .8, d = Math.hypot(Math.max(0, Math.abs(x) - 2.9 + r), Math.max(0, Math.abs(y) - 1.95 + r)), tail = y < -1.7 && y > -3.1 && x > -1.9 && x < -1.9 + (y + 3.15) * 1.05;
     if (d > r && !tail) return -1;
-    const tick = Math.min(seg(x, y, -1.1, .05, -.3, -.75), seg(x, y, -.3, -.75, 1.2, .95)) < .28;
+    const smile = Math.hypot(x, y - .25), tick = Math.hypot((Math.abs(x) - 1.05) / .85, y - .7) < .4 || smile > .85 && smile < 1.2 && y < -.2;   // the robot's face
     if (z > .25 && !tick) return -1;
     return tick && z > 0 ? 1 : d > r - .2 && !tail ? 2 : 0;
   }, [6, 5.6, 1.1]);
@@ -244,18 +291,18 @@ function start() {
   };
 
   // ---------- pack every arrangement into flat arrays, ordered left to right so tiles sweep across ----------
-  const shapes = [rocket, jigsaw, steps, shield, homes, coins, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
+  const shapes = [robot, chip, gears, shield, homes, coins, graduate, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
     const list = make().slice(0, N).map(t => ({ ...t, k: t.p[0] + rnd() * 2.4 })), real = list.length;
     while (list.length < N) { const t = list[Math.floor(rnd() * real)]; list.push({ ...t, s: [0, 0, 0], row: -1 }); }
     list.sort((a, b) => a.k - b.k);
-    const col = LOOK[si].tiles.map(c => new THREE.Color(c));
-    const P = new Float32Array(N * 3), S = new Float32Array(N * 3), C = new Float32Array(N * 3), Y = new Float32Array(N), Z = new Float32Array(N), R = new Int8Array(N);
-    list.forEach((t, i) => { P.set(t.p, i * 3); S.set(t.s, i * 3); const c = col[t.c], v = .95 + rnd() * .1; C.set([c.r * v, c.g * v, c.b * v], i * 3); Y[i] = t.y || 0; Z[i] = t.z || 0; R[i] = si === 1 ? (t.c === 1 && t.s[0] ? 3 : -1) : t.row ?? -1; });
-    return { P, S, C, Y, Z, R };
+    const col = LOOK[si].tiles.map(paint);
+    const P = new Float32Array(N * 3), S = new Float32Array(N * 3), C = new Float32Array(N * 3), Y = new Float32Array(N), Z = new Float32Array(N), R = new Int8Array(N), G = new Int8Array(N).fill(-1);
+    list.forEach((t, i) => { P.set(t.p, i * 3); S.set(t.s, i * 3); const c = col[t.c], v = .95 + rnd() * .1; C.set([c.r * v, c.g * v, c.b * v], i * 3); Y[i] = t.y || 0; Z[i] = t.z || 0; if (t.s[0] && t.g !== undefined) G[i] = t.g; R[i] = si === 1 ? (t.c === 1 && t.s[0] ? 3 : -1) : t.row ?? -1; });
+    return { P, S, C, Y, Z, R, G };
   });
   const chaos = Array.from({ length: N }, (_, i) => ({ d: i / N * .84 + rnd() * .16, x: rnd() - .5, y: rnd(), z: rnd() - .35, r: (rnd() - .5) * 1.1, q: (rnd() - .5) * 1.1 }));
-  const mark = ROWS.map(c => new THREE.Color(c)), found = new THREE.Color('#6f8cff'), lit = ROWS.map(() => found.clone()), on = [0, 0, 0, 0];
-  const fits = SENSE.map(r => new THREE.Color(r[2])), piece = fits[0].clone(); let apart = 0;
+  const mark = ROWS.map(paint), found = paint('#6f8cff!'), lit = ROWS.map(() => found.clone()), on = [0, 0, 0, 0];
+  const fits = SENSE.map(r => paint(r[2] + '!')), piece = fits[0].clone(); let apart = 0;
 
   // ---------- where the object stands, by section and window shape ----------
   const room = $('#room'), glows = LOOK.map(l => new THREE.Color(l.glow));
@@ -267,7 +314,7 @@ function start() {
     camera.aspect = W / H; camera.updateProjectionMatrix();
     const seen = 9.17 * W / H;
     for (let i = 0; i < LOOK.length; i++) {
-      const s = clamp(seen * .84 / (i === 1 ? 7.9 : i ? 6.7 : 4.6), .3, i ? .96 : 1);     // the jigsaw is the widest object, the rocket the tallest
+      const s = clamp(seen * .84 / (i ? 6.7 : 6.2), .3, i ? .96 : 1);     // the robot gets a little more room
       spots[i] = [0, -2.45 - FLOOR * s, s];
     }
   }
@@ -351,7 +398,7 @@ function start() {
   out.addEventListener('click', () => dive(0, () => { (from || doors[0]).focus({ preventScroll: true }); history.replaceState(null, '', location.pathname); }));
   let hop = null;                                                              // hop: a direct change from object a to object n, whatever lies between
   let s = goal(), shown = -1, last = 0, T = 0;
-  mesh.setColorAt(0, K); for (let i = 0; i < FL; i++) flame.setColorAt(i, K.set(['#ffd45e', '#ff9a4a', '#ff6b35'][i % 3])); mirror.instanceColor = mesh.instanceColor;
+  mesh.setColorAt(0, K); for (let i = 0; i < FL; i++) flame.setColorAt(i, K.set(['#d5fbff', '#6fefff', '#19bfff'][i % 3])); mirror.instanceColor = mesh.instanceColor;
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!still) T += dt;
@@ -379,9 +426,9 @@ function start() {
     if (Math.round(page) !== here) { here = Math.round(page); if (menu.hidden) peek = -1; $('#prev').disabled = !here; out.hidden = !here; $('#next').textContent = here === END ? 'Start ↑' : 'Next →'; }
 
     const p = spots[a], q = spots[n]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
-    spin.rotation.y = turn - .4 + Math.sin(T * .4) * .1 + ptr.x * .2;
+    spin.rotation.y = turn - .4 + Math.sin(T * .4) * .1 + ptr.x * (here < 1 ? .5 : .25);
     camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * .7) - zoom; camera.lookAt(0, .35, 0);
-    const hover = still ? 0 : .45 + Math.sin(T * 1.6) * .09, lift = a === 0 ? f * f * 7 + hover : 0, land = n === 0 ? hover + (1 - f) ** 2 * 5 : 0;           // the rocket hovers, then leaves as you scroll
+    const hover = still ? 0 : .45 + Math.sin(T * 1.6) * .09, lift = a === 0 ? f * f * 7 + hover : 0, land = n === 0 ? hover + (1 - f) ** 2 * 5 : 0;           // the robot hovers, then leaves as you scroll
 
     burst = Math.max(0, burst - dt * .75); const fly = smooth(burst);
     push = mix(push, still ? 0 : over * (drag === null), ease(8));
@@ -397,19 +444,24 @@ function start() {
       flame.instanceMatrix.needsUpdate = true;
     }
 
+    const wheel = GEAR.map(([x, y, r, n], i) => { const a = T * 3 / n * (i % 2 ? -1 : 1) % TAU; return { x, y, a, c: Math.cos(a), s: Math.sin(a) }; });
+    neon.glow.value = .82 + Math.sin(T * 1.3) * .08; neon.scan.value = still ? 9 : 4.5 - T % 7 * 2.4;                            // the scan line passes every seven seconds
     const fileA = a === FILE, fileB = n === FILE;
     for (let i = 0; i < N; i++) {
       const j = i * 3, c = chaos[i], t = ease5(clamp(f * 1.75 - c.d * .75)), air = Math.sin(t * Math.PI) + fly * (.35 + c.d * .65);
       let ax = A.P[j], ay = A.P[j + 1], az = A.P[j + 2], ah = A.S[j + 1];
+      let bx = B.P[j], by = B.P[j + 1], za = A.Z[i], zb = B.Z[i];
+      if (A.G[i] >= 0) { const w = wheel[A.G[i]], x = ax - w.x, y = ay - w.y; ax = w.x + x * w.c - y * w.s; ay = w.y + x * w.s + y * w.c; za += w.a; }
+      if (B.G[i] >= 0) { const w = wheel[B.G[i]], x = bx - w.x, y = by - w.y; bx = w.x + x * w.c - y * w.s; by = w.y + x * w.s + y * w.c; zb += w.a; }
       ay += lift * (1 - t);
       const rowA = fileA && A.R[i] >= 0 ? on[A.R[i]] : 0, rowB = fileB && B.R[i] >= 0 ? on[B.R[i]] : 0;
       const pc = a === 1 && A.R[i] === 3 ? 1 - t : n === 1 && B.R[i] === 3 ? t : 0;
-      V.set(mix(ax, B.P[j], t) + pc * apart + c.x * air * .9, mix(ay, B.P[j + 1] + land, t) + c.y * air * .8, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + (.5 + c.z) * air * 1.3);
+      V.set(mix(ax, bx, t) + c.x * air * .9, mix(ay, by + land, t) + c.y * air * .8, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + pc * apart * 1.2 + (.5 + c.z) * air * 1.3);
       if (push > .01) {                                                                 // tiles rise toward the pointer
         const x = V.x - O.x, y = V.y - O.y, z = V.z - O.z, k = x * D.x + y * D.y + z * D.z, e = (x - D.x * k) ** 2 + (y - D.y * k) ** 2 + (z - D.z * k) ** 2;
         if (e < 1.6) V.addScaledVector(D, -Math.exp(-e * 3.2) * .55 * push);
       }
-      E.set(c.r * air, mix(A.Y[i], B.Y[i], t) + c.q * air, mix(A.Z[i], B.Z[i], t)); Q.setFromEuler(E);
+      E.set(c.r * air, mix(A.Y[i], B.Y[i], t) + c.q * air, mix(za, zb, t)); Q.setFromEuler(E);
       Sc.set(mix(A.S[j], B.S[j], t), mix(ah, B.S[j + 1], t), mix(A.S[j + 2], B.S[j + 2], t));
       M.compose(V, Q, Sc); M.toArray(mesh.instanceMatrix.array, i * 16);
       let r = mix(A.C[j], B.C[j], t), gg = mix(A.C[j + 1], B.C[j + 1], t), b = mix(A.C[j + 2], B.C[j + 2], t);
