@@ -6,6 +6,7 @@ const secs = [...document.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = t => t * t * (3 - 2 * t);
+const ease5 = t => t * t * t * (t * (t * 6 - 15) + 10);                                // a softer start and stop, for the tiles
 const mix = (a, b, t) => a + (b - a) * t;
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
@@ -14,6 +15,7 @@ const LOOK = [
   { glow: '#ff6b35', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#b8afa3'] },
   { glow: '#4da3ff', tiles: ['#f4efe6', '#ff6b35'] },
   { glow: '#a98bff', tiles: ['#4a443e', '#b8afa3', '#f4efe6', '#ff6b35'] },
+  { glow: '#4ecbd6', tiles: ['#ff6b35', '#f4efe6', '#9fdfe6'] },
   { glow: '#4d6bff', tiles: ['#f4efe6', '#ff6b35', '#b8afa3'] },
   { glow: '#ffb238', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#ffc93c'] },
   { glow: '#ffc93c', tiles: ['#ffc93c', '#ff6b35', '#f4efe6'] },
@@ -23,7 +25,7 @@ const LOOK = [
   { glow: '#4da3ff', tiles: ['#0a66c2', '#f4efe6'] },                                    // LinkedIn and Substack logos, from the contact cards
   { glow: '#ff6719', tiles: ['#ff6719'] },
 ];
-const FILE = 6;                                                                         // the section with the rule check
+const FILE = 7;                                                                         // the section with the rule check
 // The insurtech file, one step at a time: the words, and how the four marked rows of the file light up
 const ROWS = ['#ffc93c', '#6fd6a0', '#ff5b35', '#ff6b35'];                              // warning, pass, missing, signature
 const STEP = [
@@ -72,6 +74,26 @@ let tell = -1;                                                                  
     if (!playing || !seen || here > 0 || held || document.hidden || ++clock < (first ? 12 : 26)) return;   // quarter seconds: the rocket gets a moment, then each part about six seconds
     if (first) { first = false; show(0); } else if (at < END) show(at + 1); else playing = false;
   }, 250);
+}
+
+// Categories: a project has to match every one that is switched on. While any is on, Next visits only the matches.
+let picked = -1, route = null;                                                          // the object of a single match, and the sections Next may visit
+{ const chips = [...document.querySelectorAll('[data-tag]')], rows = [...$('#finds').children], on = new Set();
+  const fits = (r, tags) => tags.every(t => r.dataset.tags.split(' ').includes(t));
+  const update = () => {
+    const was = new Map(rows.filter(r => !r.hidden).map(r => [r, r.getBoundingClientRect().top]));
+    const left = rows.filter(r => r.hidden = !fits(r, [...on])).length, hits = rows.filter(r => !r.hidden), home = r => secs.indexOf($(r.firstChild.getAttribute('href')));
+    for (const b of chips) { const t = b.dataset.tag; b.setAttribute('aria-pressed', on.has(t)); b.disabled = !on.has(t) && !rows.some(r => fits(r, [...on, t])); }
+    $('#found span').textContent = !on.size ? 'Pick any that matter to you.' : hits.length === 1 ? 'One match. Next goes straight to it.' : `${hits.length} matches. Next takes you through them.`;
+    $('#clear').hidden = !on.size; picked = hits.length === 1 ? home(hits[0]) : -1;
+    route = left ? [...secs.keys()].filter(i => !rows.some(r => r.hidden && home(r) === i)) : null;
+    if (!still) for (const r of hits) {
+      const y = was.has(r) ? was.get(r) - r.getBoundingClientRect().top : 0;
+      if (y || !was.has(r)) r.animate([{ transform: `translateY(${y || 16}px)`, opacity: was.has(r) ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    }
+  };
+  chips.forEach(b => b.addEventListener('click', () => { const t = b.dataset.tag; on.delete(t) || on.add(t); update(); }));
+  $('#clear').addEventListener('click', () => { on.clear(); update(); chips[0].focus({ preventScroll: true }); });
 }
 
 let sense = 0, gap = 0;
@@ -242,8 +264,15 @@ function start() {
     }, [w, w, .9]);
   };
 
+  const lens = () => solid((x, y, z) => {                                                   // a magnifying glass, for the categories
+    const r = Math.hypot(x + .55, y - .45);
+    if (Math.abs(z) < .42 && r > 1.75 && r < 2.35) return 0;
+    if (Math.abs(z) < .12 && r <= 1.75) return seg(x, y, -1.5, .75, -.95, 1.35) < .16 ? 1 : 2;
+    return r >= 2.3 && Math.hypot(seg(x, y, 1.1, -1.2, 2.45, -2.55), z) < .42 ? 1 : -1;
+  }, [6, 6, 1]);
+
   // ---------- pack every arrangement into flat arrays, ordered left to right so tiles sweep across ----------
-  const shapes = [rocket, jigsaw, steps, shield, homes, coins, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
+  const shapes = [rocket, jigsaw, steps, lens, shield, homes, coins, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
     const list = make().slice(0, N).map(t => ({ ...t, k: t.p[0] + rnd() * 2.4 })), real = list.length;
     while (list.length < N) { const t = list[Math.floor(rnd() * real)]; list.push({ ...t, s: [0, 0, 0], row: -1 }); }
     list.sort((a, b) => a.k - b.k);
@@ -252,7 +281,7 @@ function start() {
     list.forEach((t, i) => { P.set(t.p, i * 3); S.set(t.s, i * 3); const c = col[t.c], v = .95 + rnd() * .1; C.set([c.r * v, c.g * v, c.b * v], i * 3); Y[i] = t.y || 0; Z[i] = t.z || 0; R[i] = si === 1 ? (t.c === 1 && t.s[0] ? 3 : -1) : t.row ?? -1; });
     return { P, S, C, Y, Z, R };
   });
-  const chaos = Array.from({ length: N }, (_, i) => ({ d: i / N * .62 + rnd() * .38, x: rnd() - .5, y: rnd(), z: rnd() - .35, r: (rnd() - .5) * 9, q: (rnd() - .5) * 9 }));
+  const chaos = Array.from({ length: N }, (_, i) => ({ d: i / N * .84 + rnd() * .16, x: rnd() - .5, y: rnd(), z: rnd() - .35, r: (rnd() - .5) * 1.1, q: (rnd() - .5) * 1.1 }));
   const mark = ROWS.map(c => new THREE.Color(c)), found = new THREE.Color('#6f8cff'), lit = ROWS.map(() => found.clone()), on = [0, 0, 0, 0];
   const fits = SENSE.map(r => new THREE.Color(r[2])), piece = fits[0].clone(); let apart = 0;
 
@@ -282,7 +311,7 @@ function start() {
   });
   let down = 0, burst = still ? 0 : 1, over = 0;                                            // burst: 1 = tiles flown apart, 0 = in place
   room.addEventListener('pointerdown', e => { if (!e.target.closest('button,#menu')) down = drag = e.clientX; });
-  room.addEventListener('click', e => { if (!still && !e.target.closest('button,#menu') && Math.abs(e.clientX - down) < 6) burst = Math.max(burst, .55); });
+  room.addEventListener('click', e => { if (!still && !e.target.closest('button,#menu') && Math.abs(e.clientX - down) < 6) burst = Math.max(burst, .4); });
   room.addEventListener('pointermove', e => { const b = room.getBoundingClientRect(); aim.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); over = e.pointerType === 'mouse' ? 1 : 0; });
   room.addEventListener('pointerleave', () => over = 0);
   for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => drag = null);
@@ -294,7 +323,13 @@ function start() {
     for (let i = 0; i < secs.length - 1; i++) { const a = i ? secs[i].offsetTop : from, b = secs[i + 1].offsetTop; if (y >= a) s = i + clamp((y - a) / (b - a)); }
     return scrollY + innerHeight >= document.documentElement.scrollHeight - 4 ? secs.length - 1 : s;
   };
-  const go = d => secs[(here + d + secs.length) % secs.length].scrollIntoView();
+  const FIND = secs.indexOf($('#find'));
+  let aimed = 0, since = -1e4;                                                            // where the last press was heading, so quick presses add up
+  const go = d => {
+    let i = performance.now() - since < 1000 ? aimed : here;
+    do i = (i + d + secs.length) % secs.length; while (route && !route.includes(i));
+    aimed = i; since = performance.now(); secs[i].scrollIntoView();
+  };
   $('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
 
   // The menu: pointing at a name builds that object in the room, choosing it goes there
@@ -336,10 +371,10 @@ function start() {
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!still) T += dt;
     const ease = k => still ? 1 : 1 - Math.exp(-dt * k);
-    const page = goal(), show = peek >= 0 ? peek : here < 1 ? tell : -1, dest = show < 0 ? Math.round(page) : show;
+    const page = goal(), show = peek >= 0 ? peek : here < 1 ? tell : here === FIND ? picked : -1, dest = show < 0 ? Math.round(page) : show;
     if (!hop && show >= 0 && Math.round(s) !== show) hop = { a: Math.round(s), n: show, t: 0 };
     if (hop) {
-      hop.t = still ? 1 : Math.min(1, hop.t + dt * .95);
+      hop.t = still ? 1 : Math.min(1, hop.t + dt * .72);
       if (hop.t === 1) { s = hop.n; hop = dest === s ? null : { a: s, n: dest, t: 0 }; }
     } else if (show < 0) s = Math.abs(page - s) > 1.2 ? page - Math.sign(page - s) * .8 : mix(s, page, ease(7));        // long jumps skip the objects in between
     const a = hop ? hop.a : Math.min(END, Math.floor(s)), n = hop ? hop.n : Math.min(END, a + 1), raw = hop ? hop.t : clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[n];
@@ -358,8 +393,8 @@ function start() {
     if (Math.round(page) !== here) { here = Math.round(page); $('#prev').disabled = !here; $('#next').textContent = here === END ? 'Start ↑' : 'Next →'; }
 
     const p = spots[a], q = spots[n]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
-    spin.rotation.y = turn - .4 + Math.sin(T * .5) * .16 + ptr.x * .3;
-    camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * 1.6); camera.lookAt(0, .35, 0);
+    spin.rotation.y = turn - .4 + Math.sin(T * .4) * .1 + ptr.x * .2;
+    camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * .7); camera.lookAt(0, .35, 0);
     const hover = still ? 0 : .45 + Math.sin(T * 1.6) * .09, lift = a === 0 ? f * f * 7 + hover : 0, land = n === 0 ? hover + (1 - f) ** 2 * 5 : 0;           // the rocket hovers, then leaves as you scroll
 
     burst = Math.max(0, burst - dt * .75); const fly = smooth(burst);
@@ -378,12 +413,12 @@ function start() {
 
     const fileA = a === FILE, fileB = n === FILE;
     for (let i = 0; i < N; i++) {
-      const j = i * 3, c = chaos[i], t = smooth(clamp(f * 1.7 - c.d * .7)), air = Math.sin(t * Math.PI) + fly * (.35 + c.d * .65);
+      const j = i * 3, c = chaos[i], t = ease5(clamp(f * 1.75 - c.d * .75)), air = Math.sin(t * Math.PI) + fly * (.35 + c.d * .65);
       let ax = A.P[j], ay = A.P[j + 1], az = A.P[j + 2], ah = A.S[j + 1];
       ay += lift * (1 - t);
       const rowA = fileA && A.R[i] >= 0 ? on[A.R[i]] : 0, rowB = fileB && B.R[i] >= 0 ? on[B.R[i]] : 0;
       const pc = a === 1 && A.R[i] === 3 ? 1 - t : n === 1 && B.R[i] === 3 ? t : 0;
-      V.set(mix(ax, B.P[j], t) + pc * apart + c.x * air * 5, mix(ay, B.P[j + 1] + land, t) + c.y * air * 3.2, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + c.z * air * 5);
+      V.set(mix(ax, B.P[j], t) + pc * apart + c.x * air * .9, mix(ay, B.P[j + 1] + land, t) + c.y * air * .8, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + (.5 + c.z) * air * 1.3);
       if (push > .01) {                                                                 // tiles rise toward the pointer
         const x = V.x - O.x, y = V.y - O.y, z = V.z - O.z, k = x * D.x + y * D.y + z * D.z, e = (x - D.x * k) ** 2 + (y - D.y * k) ** 2 + (z - D.z * k) ** 2;
         if (e < 1.6) V.addScaledVector(D, -Math.exp(-e * 3.2) * .55 * push);
