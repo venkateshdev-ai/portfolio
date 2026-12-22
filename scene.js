@@ -20,6 +20,8 @@ const LOOK = [
   { glow: '#35c98a', tiles: ['#f4efe6', '#b8afa3', '#4a443e', '#ddd6ca'] },
   { glow: '#ff6b35', tiles: ['#ff6b35', '#f4efe6', '#ff9a73'] },
   { glow: '#ff8d70', tiles: ['#f4efe6', '#ff6b35'] },
+  { glow: '#4da3ff', tiles: ['#0a66c2', '#f4efe6'] },                                    // LinkedIn and Substack logos, from the contact cards
+  { glow: '#ff6719', tiles: ['#ff6719'] },
 ];
 const FILE = 6;                                                                         // the section with the rule check
 // The insurtech file, one step at a time: the words, and how the four marked rows of the file light up
@@ -194,8 +196,20 @@ function start() {
     return line && z > 0 ? 1 : Math.hypot(x, y + .35) < .48 && z > 0 ? 1 : 0;
   }, [6.4, 4.8, 1]);
 
+  // A logo, cut from the icon on its contact card
+  const logo = (id, plate) => () => {
+    const path = new Path2D($(id + ' path').getAttribute('d')), c = document.createElement('canvas').getContext('2d'), w = 5;
+    return solid((x, y, z) => {
+      if (Math.abs(x) > w / 2 || y > FLOOR + w || Math.abs(z) > .45) return -1;
+      const ink = c.isPointInPath(path, (x / w + .5) * 24, 24 - (y - FLOOR) / w * 24);
+      if (!plate) return ink ? 0 : -1;
+      const r = .4, q = Math.hypot(Math.max(0, Math.abs(x) - w / 2 + r), Math.max(0, Math.abs(y - FLOOR - w / 2) - w / 2 + r));
+      return q > r ? -1 : ink ? 0 : 1;
+    }, [w, w, .9]);
+  };
+
   // ---------- pack every arrangement into flat arrays, ordered left to right so tiles sweep across ----------
-  const shapes = [rocket, jigsaw, steps, shield, homes, coins, file, bubble, letter].map((make, si) => {
+  const shapes = [rocket, jigsaw, steps, shield, homes, coins, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
     const list = make().slice(0, N).map(t => ({ ...t, k: t.p[0] + rnd() * 2.4 })), real = list.length;
     while (list.length < N) { const t = list[Math.floor(rnd() * real)]; list.push({ ...t, s: [0, 0, 0], row: -1 }); }
     list.sort((a, b) => a.k - b.k);
@@ -270,14 +284,22 @@ function start() {
       if (d) { e.preventDefault(); items[(i + d + items.length) % items.length].focus(); }
     } else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
   });
+  // Pointing at a contact card turns the envelope into that logo
+  const END = secs.length - 1, cards = ['#linkedin', '#substack'].map($); let brand = END + 1;
+  cards.forEach((b, i) => {
+    for (const n of ['pointerenter', 'focus']) b.addEventListener(n, () => peek = END + 1 + i);
+    for (const n of ['pointerleave', 'blur']) b.addEventListener(n, () => peek = -1);
+  });
   let s = goal(), shown = -1, last = 0, T = 0;
   mesh.setColorAt(0, K); for (let i = 0; i < FL; i++) flame.setColorAt(i, K.set(['#ffd45e', '#ff9a4a', '#ff6b35'][i % 3])); mirror.instanceColor = mesh.instanceColor;
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!still) T += dt;
     const ease = k => still ? 1 : 1 - Math.exp(-dt * k);
-    const want = peek < 0 ? goal() : peek; s = Math.abs(want - s) > 1.2 ? want - Math.sign(want - s) * .8 : mix(s, want, ease(peek < 0 ? 7 : 4));   // long jumps skip the objects in between
-    const a = Math.min(LOOK.length - 2, Math.floor(s)), raw = clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[a + 1];
+    let want = peek < 0 ? goal() : peek;
+    if (want > END) { if (brand !== want && s < END + .1) brand = want; want = brand === want ? END + 1 : END; }      // one logo folds away before the other
+    s = Math.abs(want - s) > 1.2 ? want - Math.sign(want - s) * .8 : mix(s, want, ease(peek < 0 ? 7 : 4));   // long jumps skip the objects in between
+    const a = Math.min(END, Math.floor(s)), n = a === END ? brand : a + 1, raw = clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[n];
     ptr.x = mix(ptr.x, ptr.tx, ease(5)); ptr.y = mix(ptr.y, ptr.ty, ease(5));
     if (f > .1 && f < .9 && drag === null) turnTo = Math.round(turnTo / TAU) * TAU;
     turn = mix(turn, turnTo, ease(9));
@@ -286,12 +308,12 @@ function start() {
     gap = Math.max(0, gap - dt * 1.7); apart = still ? 0 : Math.sin(Math.min(1, gap) * Math.PI) ** 1.5 * 1.5; piece.lerp(fits[sense], ease(9));
 
     // floor light, name plate
-    K.lerpColors(glows[a], glows[a + 1], g); room.style.setProperty('--glow', '#' + K.getHexString());
-    $('#bar').style.transform = `scaleX(${s / (secs.length - 1)})`;
-    const near = f > .5 ? a + 1 : a;
-    if (near !== shown) { shown = near; $('#name').textContent = secs[near].dataset.name;  $('#prev').disabled = !near; $('#next').disabled = near === secs.length - 1; }
+    K.lerpColors(glows[a], glows[n], g); room.style.setProperty('--glow', '#' + K.getHexString());
+    $('#bar').style.transform = `scaleX(${Math.min(1, s / END)})`;
+    const near = f > .5 ? n : a;
+    if (near !== shown) { shown = near; $('#name').textContent = (secs[near] || cards[near - END - 1]).dataset.name; $('#prev').disabled = !near; $('#next').disabled = near >= END; }
 
-    const p = spots[a], q = spots[a + 1]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
+    const p = spots[a], q = spots[n]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
     spin.rotation.y = turn - .4 + Math.sin(T * .5) * .16 + ptr.x * .3;
     camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * 1.6); camera.lookAt(0, .35, 0);
     const lift = a === 0 ? f * f * 7 + (still ? 0 : .45 + Math.sin(T * 1.6) * .09) : 0;           // the rocket hovers, then leaves as you scroll
