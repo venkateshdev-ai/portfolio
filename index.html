@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Venkateshvaran Mohan Dass, product manager</title>
+<meta name="claude:search" content="Interactive 3D portfolio of a product manager and product owner. A clean off-white page sits beside a dark showroom where glossy tiles build a new object for each section: a rocket, jigsaw pieces, steps, a shield, houses, coins, a file, a speech bubble and an envelope, each standing on a reflective floor. Visitors can drag to turn each object, open a menu that previews each object, move with arrow keys, pick a product skill to see an example, and follow a sample insurance call from call to decision. Also known as a Three.js resume site or creative portfolio.">
+<meta name="description" content="Product manager and product owner. An interactive 3D portfolio of experience, work and projects.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141210'/%3E%3Cpath d='M9 9l7 14 7-14' fill='none' stroke='%23ff6b35' stroke-width='4'/%3E%3C/svg%3E">
+<meta property="og:title" content="Venkateshvaran Mohan Dass, product manager">
+<meta property="og:description" content="I’m a product manager who takes ideas to launch.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav aria-label="Main"><a class="me" href="#top" aria-label="Back to the start"><b>VMD</b><span>Venkateshvaran Mohan Dass</span></a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+<aside id="room" aria-label="3D showroom">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="menu" role="dialog" aria-label="All sections" hidden></div>
+<div class="plate"><p id="name">Ready to launch</p><button id="open" aria-expanded="false" aria-controls="menu">Menu</button><button id="prev" aria-label="Previous section">←</button><button id="next" aria-label="Next section">→</button><i id="bar"></i></div>
+</aside>
+<main>
+<section id="top" data-name="Ready to launch"><div>
+<p class="part open">Open to product roles</p>
+<h1><span>Hello.</span> I’m a product manager who takes ideas to launch.</h1>
+<p>Certified Product Owner in Vancouver. I’ve worked in insurance, fintech, non-profit and AI tools.</p>
+<p class="go"><a class="btn" href="#work">View my work</a> <a class="btn alt" href="https://www.linkedin.com/in/venkateshvaran">LinkedIn</a></p>
+<dl class="stats"><div><dt>years in product</dt><dd>6+</dd></div><div><dt>countries on one platform</dt><dd>4</dd></div><div><dt>yearly revenue, Vertafore product line</dt><dd>US$20M</dd></div></dl>
+</div></section>
+
+<section id="sense" data-name="Product sense"><div>
+<h2>Product sense</h2>
+<div class="call wrap" role="group" aria-label="Pick a product skill">
+<button id="sense0" aria-pressed="true">Find the real problem</button>
+<button id="sense1" aria-pressed="false">Cut the scope</button>
+<button id="sense2" aria-pressed="false">Weigh the trade-off</button>
+<button id="sense3" aria-pressed="false">Follow the evidence</button>
+</div>
+<p id="proof" class="box" aria-live="polite">Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.</p>
+<p class="go"><a id="see" href="#aid">See where</a></p>
+</div></section>
+
+<section id="experience" data-name="Experience"><div>
+<h2>Experience</h2>
+<ul class="jobs">
+<li><b>Digitec Innovation</b><span>2025 to now</span><i>Product Manager (volunteer)</i></li>
+<li><b>Vertafore</b><span>2022 to 2023</span><i>Product Owner II</i></li>
+<li><b>Advanced Millennium Technologies</b><span>2021 to 2022</span><i>Product Owner and Business Analyst</i></li>
+<li><b>V7Lancers</b><span>2018 to 2021</span><i>Product Owner and Business Analyst</i></li>
+</ul>
+<p class="small">MBA, University Canada West. Certified Scrum Product Owner.</p>
+</div></section>
+
+<section id="work" data-name="Insurance payments"><div>
+<p class="part">Work: Vertafore, US and Canada</p>
+<h2>Insurance payments</h2>
+<dl class="story"><dt>Problem</dt><dd>Billing and payments for insurance teams in the US and Canada, with bank payment rules due by a fixed deadline.</dd><dt>What I did</dt><dd>Turned the rules into requirements, and got Legal, Risk and engineering to agree on trade-offs.</dd><dt>Result</dt><dd>Delivered early, on a product line with about US$20M in yearly revenue.</dd></dl>
+</div></section>
+
+<section id="aid" data-name="Help for displaced people"><div>
+<p class="part">Work: Norwegian Refugee Council</p>
+<h2>Help for displaced people</h2>
+<dl class="story"><dt>Problem</dt><dd>Staff in four countries relied on manual work and workarounds.</dd><dt>What I did</dt><dd>Mapped how each team worked. Chose proven tools over custom builds.</dd><dt>Result</dt><dd>One platform and a self-service app, live in all four country programmes.</dd></dl>
+</div></section>
+
+<section id="finance" data-name="Supply chain financing"><div>
+<p class="part">Work: actyv.ai</p>
+<h2>Supply chain financing</h2>
+<dl class="story"><dt>Problem</dt><dd>A new fintech needed sign-up, billing and contracts from scratch.</dd><dt>What I did</dt><dd>Used customer interviews and funnel data to decide what came first.</dd><dt>Result</dt><dd>All three went from concept to live.</dd></dl>
+</div></section>
+
+<section id="projects" data-name="MeetPilot Underwriting"><div>
+<p class="part">My insurtech project</p>
+<h2>MeetPilot Underwriting</h2>
+<p>A broker’s call can miss facts the underwriter needs. MeetPilot checks the call against Ontario rules and shows what’s missing.</p>
+<div class="call wrap flow" role="group" aria-label="Follow one sample call">
+<button id="step0" aria-pressed="true">Call</button>
+<button id="step1" aria-pressed="false">Facts</button>
+<button id="step2" aria-pressed="false">Rules</button>
+<button id="step3" aria-pressed="false">Decision</button>
+</div>
+<p id="step" class="box" aria-live="polite">“One at-fault accident in 2024.” “$2 million liability is good.” Nobody mentions uninsured cover.</p>
+<p class="go"><a class="btn" href="https://meetpilot-underwriting.vercel.app/sign-up">Create an account and try it</a> <a href="https://github.com/venkateshdev-ai/meetpilot-underwriting">Code</a></p>
+<p class="small">Work a practice case as a broker, underwriter or reviewer at <a href="https://meetpilot-underwriting.vercel.app/">meetpilot-underwriting.vercel.app</a>. It’s a first version on sample data, not in use by an insurer.</p>
+</div></section>
+
+<section id="meetpilot" data-name="MeetPilot"><div>
+<p class="part">My AI project</p>
+<h2>MeetPilot</h2>
+<p>Turns a meeting into tracked tasks. A person approves each one before it reaches Jira, Asana or Trello.</p>
+<p class="go"><a class="btn" href="https://github.com/venkateshdev-ai/meetpilot-phase2">See the code</a></p>
+</div></section>
+
+<section id="contact" data-name="Let’s talk"><div>
+<h2>Let’s talk</h2>
+<p>Open to product manager and product owner roles in any industry, in BC and Ontario.</p>
+<form id="message" data-clarity-mask="true">
+<label>Name<input name="name" autocomplete="name" required maxlength="100"></label>
+<label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+<label class="full">Message<textarea name="message" rows="3" required maxlength="3000"></textarea></label>
+<input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" hidden>
+<button class="btn">Send message</button><p id="sent" role="status"></p>
+</form>
+<p class="go"><a href="mailto:vvaranm@gmail.com">vvaranm@gmail.com</a> <a href="https://www.linkedin.com/in/venkateshvaran">LinkedIn</a> <a href="https://github.com/venkateshdev-ai">GitHub</a> <a href="https://venkateshvaran.notion.site/About-me-1ffdabd4e5318035a9e5c0d7e606bde6">Notion</a></p>
+</div></section>
+</main>
+<div id="cookies" role="region" aria-label="Cookies" hidden><p>I use Microsoft Clarity to see what visitors explore here. Can it use cookies?</p><button data-v="granted">Allow</button><button data-v="denied">No thanks</button></div>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="settings.js"></script>
+<script src="extras.js"></script>
+</body></html>
