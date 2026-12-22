@@ -1,43 +1,66 @@
-// Scrolling through the stops, the Next button, and the panels that open for detail.
-const PAGE = { at: 0, pos: 0, inside: false };
+// The Next button, the menu highlight, the panels that open for detail, and cards that rise in as you scroll.
 {
-const $ = s => document.querySelector(s), stops = [...document.querySelectorAll('section:not(#contact)')], contact = $('#contact'), prev = $('#prev'), next = $('#next');
-const smooth = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
-document.body.classList.add('on');
+const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
+const stops = $$('section:not(#numbers)'), next = $('#next'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const head = () => $('header').offsetHeight;
+const MENU = { story: '', experience: 'experience', work: 'work', projects: 'projects', books: 'books', contact: 'contact' };
 
-const NAV = { experience: 1, work: 2, aid: 2, finance: 2, projects: 3, meetpilot: 3, contact: 4 };
 function read() {
-  const h = stops[0].offsetHeight || innerHeight;
-  PAGE.pos = Math.max(0, Math.min(stops.length - 1, scrollY / h));
-  PAGE.covered = contact.getBoundingClientRect().top <= 0;
-  const end = contact.getBoundingClientRect().top < innerHeight * .5;
-  document.body.classList.toggle('end', end);
-  PAGE.at = Math.round(PAGE.pos);
-  stops.forEach((s, i) => s.classList.toggle('now', i === PAGE.at && !end));
-  prev.hidden = !PAGE.at;
-  const here = NAV[end ? 'contact' : stops[PAGE.at].id];
-  document.querySelectorAll('header nav a').forEach((a, i) => i + 1 === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  const at = stops.filter(s => s.getBoundingClientRect().top < innerHeight * .4).pop() || stops[0];
+  document.body.classList.toggle('end', $('#contact').getBoundingClientRect().top < innerHeight * .5);
+  $$('header nav a').forEach(a => a.hash === '#' + MENU[at.id] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
-const go = i => (i >= stops.length ? contact : stops[Math.max(0, i)]).scrollIntoView({ behavior: smooth });
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
-next.addEventListener('click', () => go(PAGE.at + 1)); prev.addEventListener('click', () => go(PAGE.at - 1));
-addEventListener('keydown', e => {
-  if (PAGE.inside || e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-  e.preventDefault(); go((document.body.classList.contains('end') ? stops.length : PAGE.at) + d);
+next.addEventListener('click', () => {
+  const s = stops.find(s => s.getBoundingClientRect().top > head() + 20) || stops.at(-1);
+  s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 });
 
 // panels
-const flag = v => { PAGE.inside = v; document.body.classList.toggle('inside', v); document.documentElement.style.overflow = v ? 'hidden' : ''; };
-PAGE.open = id => { const d = document.getElementById(id); if (d && !d.open) { d.showModal(); d.scrollTop = 0; flag(true); } };
-document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => PAGE.open(b.dataset.open)));
-document.querySelectorAll('dialog').forEach(d => {
-  d.addEventListener('close', () => flag(false));
+const pick = b => {
+  const d = b.closest('dialog');
+  d.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  d.querySelector('.say').textContent = b.dataset.say;
+};
+$$('[data-open]').forEach(b => b.addEventListener('click', () => {
+  const d = document.getElementById(b.dataset.open);
+  if (b.dataset.pick) pick(document.getElementById(b.dataset.pick));
+  d.showModal(); d.scrollTop = 0; document.documentElement.style.overflow = 'hidden';
+}));
+$$('dialog').forEach(d => {
+  d.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
   d.addEventListener('click', e => {
-    if (e.target === d || e.target.closest('.shut')) return d.close();                   // a click on the world around the panel also closes it
-    const b = e.target.closest('.pick button'); if (!b) return;
-    d.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    d.querySelector('.say').textContent = b.dataset.say;
+    if (e.target.closest('.shut')) return d.close();
+    if (e.target === d) {                                                                 // a click outside the panel closes it
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      return;
+    }
+    const b = e.target.closest('.pick button'); if (b) pick(b);
   });
 });
+
+// pause or play the drawing
+$('#pause').addEventListener('click', e => {
+  const still = $('#idea').classList.toggle('still'); e.currentTarget.setAttribute('aria-pressed', still);
+});
+
+// bookshelf: pick a book, then start a message about it
+const books = $$('#books li button'), note = $('[name=message]'); let started = '';
+const pickBook = i => { window.chooseBook ? chooseBook(i) : books.forEach((b, j) => { b.setAttribute('aria-pressed', i === j); if (i === j) { $('#book-title').textContent = b.children[0].textContent; $('#book-by').textContent = b.children[1].textContent; $('#book-kind').textContent = b.dataset.kind; } }); };
+books.forEach((b, i) => b.addEventListener('click', () => pickBook(i)));
+$('#book-next').addEventListener('click', () => pickBook((books.findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1) % books.length));
+$('#book-talk').addEventListener('click', () => {
+  if (!note.value || note.value === started) note.value = started = `I’d like to talk about ${$('#book-title').textContent}. `;
+  $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+});
+
+// cards rise in once
+if (!calm && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8%' });
+  $$('.four>*,.three>*,.spot>*,.wide,section>.wrap>h2,.reading').forEach(el => {
+    el.style.setProperty('--d', [...el.parentNode.children].indexOf(el) % 4 * .08 + 's');
+    el.classList.add('rise'); io.observe(el);
+  });
+}
 }

@@ -41,7 +41,7 @@ if (SETTINGS.clarityId) {
     ask.hidden = true; cookies(v); try { localStorage.setItem('cookies', v); } catch {}
   });
 
-  // Clarity can't see inside the 3D world, so record what people open there and which sections they reach
+  // Clarity can't see inside the 3D drawings, so record what people open and which sections they reach
   const seen = new Set(), wait = {};
   const watch = new IntersectionObserver(list => list.forEach(({ isIntersecting, target: { id } }) => {
     clearTimeout(wait[id]);                                                             // count a section once someone stays on it for a second
@@ -52,7 +52,6 @@ if (SETTINGS.clarityId) {
     const b = e.target.closest('button,a');
     if (b?.id) track('tapped_' + b.id);
     else if (b?.href?.includes('meetpilot-underwriting.vercel.app')) track('opened_insurtech_app');
-    else if (e.target.id === 'gl') track('touched_3d_object');
   });
 }
 }
