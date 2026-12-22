@@ -8,6 +8,7 @@ A static site with no build step. Open `index.html` through any web server.
 - `style.css`: the look
 - `scene.js`: the 3D showroom
 - `settings.js`: the heatmap and form IDs
+- `motion.js`: how the page elements animate and tint
 - `extras.js`: the message form and heatmap
 - `three.min.js`: Three.js r158 (MIT licence)
 

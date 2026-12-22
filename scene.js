@@ -40,18 +40,52 @@ const SENSE = [
   ['AI is fast but can misread a meeting. In MeetPilot it only suggests, and a person approves.', '#meetpilot', '#6f8cff'],
   ['At actyv.ai, I used customer interviews and funnel data to decide what to build next.', '#finance', '#ffc93c'],
 ];
+// Put words on the page one after another
+const say = (el, text) => {
+  el.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'word'; s.style.setProperty('--i', i); s.textContent = w; return [s, ' ']; }));
+};
+
+// The journey on the first screen: each year tells one part of the story and builds that work in the 3D room.
+// It plays once by itself. Picking a year, or leaving the section, hands control back to the visitor.
+const TALE = [
+  ['I trained as an engineer, then joined a startup and helped take a fintech product from idea to launch.', '#finance', 'See this work'],
+  ['Next, I listened to aid teams in four countries. We replaced their workarounds with one platform.', '#aid', 'See this work'],
+  ['At Vertafore, I turned strict payment rules into a plan Legal, Risk and engineering agreed on. We delivered early.', '#work', 'See this work'],
+  ['After my MBA in Vancouver, I started building AI tools where a person makes the final decision.', '#projects', 'See this work'],
+  ['New industry, same habit: listen first, then launch. Your product could be next.', '#contact', 'Let’s talk'],
+];
+let here = -1;                                                                          // the section on screen
+let tell = -1;                                                                          // the object the story is showing, -1 for the section's own
+{ const box = $('#journey'), years = TALE.map((_, i) => $('#year' + i)), END = TALE.length - 1;
+  let at = 0, clock = 0, playing = !still, seen = false, held = false;
+  const show = i => {
+    at = i; clock = 0; say($('#tale'), TALE[i][0]); $('#part').href = TALE[i][1]; $('#part').textContent = TALE[i][2];
+    years.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('past', k < i); });
+    box.style.setProperty('--at', i / END); tell = i === END ? -1 : secs.indexOf($(TALE[i][1]));
+  };
+  years.forEach((b, i) => b.addEventListener('click', () => { playing = false; show(i); }));
+  box.addEventListener('pointerenter', e => held = e.pointerType === 'mouse'); box.addEventListener('pointerleave', () => held = false);
+  box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) playing = false; });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) { tell = -1; if (at) playing = false; } }, { threshold: .6 }).observe(box);
+  let first = true;
+  setInterval(() => {
+    if (!playing || !seen || here > 0 || held || document.hidden || ++clock < (first ? 12 : 26)) return;   // quarter seconds: the rocket gets a moment, then each part about six seconds
+    if (first) { first = false; show(0); } else if (at < END) show(at + 1); else playing = false;
+  }, 250);
+}
+
 let sense = 0, gap = 0;
 const senses = SENSE.map((_, i) => $('#sense' + i));
 senses.forEach((b, i) => b.addEventListener('click', () => {
   sense = i; gap = 1;
   senses.forEach((x, k) => x.setAttribute('aria-pressed', k === i));
-  $('#proof').textContent = SENSE[i][0]; $('#see').href = SENSE[i][1];
+  say($('#proof'), SENSE[i][0]); $('#see').href = SENSE[i][1];
 }));
 
 let step = 0;
 const steps4 = STEP.map((_, i) => $('#step' + i));
 steps4.forEach((b, i) => b.addEventListener('click', () => {
-  step = i; $('#step').textContent = STEP[i][0];
+  step = i; say($('#step'), STEP[i][0]);
   steps4.forEach((x, k) => x.setAttribute('aria-pressed', k === i));
 }));
 
@@ -260,7 +294,7 @@ function start() {
     for (let i = 0; i < secs.length - 1; i++) { const a = i ? secs[i].offsetTop : from, b = secs[i + 1].offsetTop; if (y >= a) s = i + clamp((y - a) / (b - a)); }
     return scrollY + innerHeight >= document.documentElement.scrollHeight - 4 ? secs.length - 1 : s;
   };
-  const go = d => secs[clamp(shown + d, 0, secs.length - 1)].scrollIntoView();
+  const go = d => secs[(here + d + secs.length) % secs.length].scrollIntoView();
   $('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
 
   // The menu: pointing at a name builds that object in the room, choosing it goes there
@@ -273,7 +307,7 @@ function start() {
   });
   function toggle(show) {
     menu.hidden = !show; opener.textContent = show ? 'Close' : 'Menu'; opener.setAttribute('aria-expanded', show); room.classList.toggle('menu', show); peek = -1; size();
-    if (show) { items.forEach((b, i) => b.setAttribute('aria-current', i === shown)); items[shown].focus({ preventScroll: true }); } else opener.focus({ preventScroll: true });
+    if (show) { items.forEach((b, i) => b.setAttribute('aria-current', i === here)); items[here].focus({ preventScroll: true }); } else opener.focus({ preventScroll: true });
   }
   opener.addEventListener('click', () => toggle(menu.hidden));
   addEventListener('keydown', e => {
@@ -285,21 +319,30 @@ function start() {
     } else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
   });
   // Pointing at a contact card turns the envelope into that logo
-  const END = secs.length - 1, cards = ['#linkedin', '#substack'].map($); let brand = END + 1;
+  const END = secs.length - 1, cards = ['#linkedin', '#substack'].map($);
   cards.forEach((b, i) => {
     for (const n of ['pointerenter', 'focus']) b.addEventListener(n, () => peek = END + 1 + i);
     for (const n of ['pointerleave', 'blur']) b.addEventListener(n, () => peek = -1);
   });
+  document.querySelectorAll('.jobs a').forEach(b => {                                       // and a job builds what was made there
+    const i = secs.indexOf($(b.getAttribute('href')));
+    for (const n of ['pointerenter', 'focus']) b.addEventListener(n, () => peek = i);
+    for (const n of ['pointerleave', 'blur', 'click']) b.addEventListener(n, () => peek = -1);
+  });
+  let hop = null;                                                              // hop: a direct change from object a to object n, whatever lies between
   let s = goal(), shown = -1, last = 0, T = 0;
   mesh.setColorAt(0, K); for (let i = 0; i < FL; i++) flame.setColorAt(i, K.set(['#ffd45e', '#ff9a4a', '#ff6b35'][i % 3])); mirror.instanceColor = mesh.instanceColor;
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!still) T += dt;
     const ease = k => still ? 1 : 1 - Math.exp(-dt * k);
-    let want = peek < 0 ? goal() : peek;
-    if (want > END) { if (brand !== want && s < END + .1) brand = want; want = brand === want ? END + 1 : END; }      // one logo folds away before the other
-    s = Math.abs(want - s) > 1.2 ? want - Math.sign(want - s) * .8 : mix(s, want, ease(peek < 0 ? 7 : 4));   // long jumps skip the objects in between
-    const a = Math.min(END, Math.floor(s)), n = a === END ? brand : a + 1, raw = clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[n];
+    const page = goal(), show = peek >= 0 ? peek : here < 1 ? tell : -1, dest = show < 0 ? Math.round(page) : show;
+    if (!hop && show >= 0 && Math.round(s) !== show) hop = { a: Math.round(s), n: show, t: 0 };
+    if (hop) {
+      hop.t = still ? 1 : Math.min(1, hop.t + dt * .95);
+      if (hop.t === 1) { s = hop.n; hop = dest === s ? null : { a: s, n: dest, t: 0 }; }
+    } else if (show < 0) s = Math.abs(page - s) > 1.2 ? page - Math.sign(page - s) * .8 : mix(s, page, ease(7));        // long jumps skip the objects in between
+    const a = hop ? hop.a : Math.min(END, Math.floor(s)), n = hop ? hop.n : Math.min(END, a + 1), raw = hop ? hop.t : clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[n];
     ptr.x = mix(ptr.x, ptr.tx, ease(5)); ptr.y = mix(ptr.y, ptr.ty, ease(5));
     if (f > .1 && f < .9 && drag === null) turnTo = Math.round(turnTo / TAU) * TAU;
     turn = mix(turn, turnTo, ease(9));
@@ -309,37 +352,38 @@ function start() {
 
     // floor light, name plate
     K.lerpColors(glows[a], glows[n], g); room.style.setProperty('--glow', '#' + K.getHexString());
-    $('#bar').style.transform = `scaleX(${Math.min(1, s / END)})`;
+    $('#bar').style.transform = `scaleX(${page / END})`;
     const near = f > .5 ? n : a;
-    if (near !== shown) { shown = near; $('#name').textContent = (secs[near] || cards[near - END - 1]).dataset.name; $('#prev').disabled = !near; $('#next').disabled = near >= END; }
+    if (near !== shown) { shown = near; $('#name').textContent = (secs[near] || cards[near - END - 1]).dataset.name; }
+    if (Math.round(page) !== here) { here = Math.round(page); $('#prev').disabled = !here; $('#next').textContent = here === END ? 'Start ↑' : 'Next →'; }
 
     const p = spots[a], q = spots[n]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
     spin.rotation.y = turn - .4 + Math.sin(T * .5) * .16 + ptr.x * .3;
     camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * 1.6); camera.lookAt(0, .35, 0);
-    const lift = a === 0 ? f * f * 7 + (still ? 0 : .45 + Math.sin(T * 1.6) * .09) : 0;           // the rocket hovers, then leaves as you scroll
+    const hover = still ? 0 : .45 + Math.sin(T * 1.6) * .09, lift = a === 0 ? f * f * 7 + hover : 0, land = n === 0 ? hover + (1 - f) ** 2 * 5 : 0;           // the rocket hovers, then leaves as you scroll
 
     burst = Math.max(0, burst - dt * .75); const fly = smooth(burst);
     push = mix(push, still ? 0 : over * (drag === null), ease(8));
     stage.updateMatrixWorld(true); camera.updateMatrixWorld();
     ray.setFromCamera(aim, camera); inv.copy(spin.matrixWorld).invert(); O.copy(ray.ray.origin).applyMatrix4(inv); D.copy(ray.ray.origin).add(ray.ray.direction).applyMatrix4(inv).sub(O).normalize();
 
-    const heat = a === 0 && !still ? clamp(1 - f * 1.6) * (1 - fly) : 0; flame.visible = heat > .01; glow.intensity = heat * (26 + Math.sin(T * 31) * 5);
+    const heat = still ? 0 : (a === 0 ? clamp(1 - f * 1.6) : n === 0 ? clamp(f * 2.6 - 1.6) : 0) * (1 - fly), base = a === 0 ? lift : land, trail = a === 0 ? f * 6 : 0; flame.visible = heat > .01; glow.intensity = heat * (26 + Math.sin(T * 31) * 5);
     if (heat > .01) {
       for (let i = 0; i < FL; i++) {
         const k = (i / FL + T * (1.6 + i % 5 * .16)) % 1, w = i * 2.4, out = .1 + k * .34, z = (.26 * (1 - k) + .05) * heat;
-        M.compose(V.set(Math.cos(w) * out, FLOOR + lift + .35 - k * (.95 + f * 6), Math.sin(w) * out), Q.identity(), Sc.set(z, z * 1.4, z)); flame.setMatrixAt(i, M);
+        M.compose(V.set(Math.cos(w) * out, FLOOR + base + .35 - k * (.95 + trail), Math.sin(w) * out), Q.identity(), Sc.set(z, z * 1.4, z)); flame.setMatrixAt(i, M);
       }
       flame.instanceMatrix.needsUpdate = true;
     }
 
-    const fileA = a === FILE, fileB = a === FILE - 1;
+    const fileA = a === FILE, fileB = n === FILE;
     for (let i = 0; i < N; i++) {
       const j = i * 3, c = chaos[i], t = smooth(clamp(f * 1.7 - c.d * .7)), air = Math.sin(t * Math.PI) + fly * (.35 + c.d * .65);
       let ax = A.P[j], ay = A.P[j + 1], az = A.P[j + 2], ah = A.S[j + 1];
       ay += lift * (1 - t);
       const rowA = fileA && A.R[i] >= 0 ? on[A.R[i]] : 0, rowB = fileB && B.R[i] >= 0 ? on[B.R[i]] : 0;
-      const pc = a === 1 && A.R[i] === 3 ? 1 - t : a === 0 && B.R[i] === 3 ? t : 0;
-      V.set(mix(ax, B.P[j], t) + pc * apart + c.x * air * 5, mix(ay, B.P[j + 1], t) + c.y * air * 3.2, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + c.z * air * 5);
+      const pc = a === 1 && A.R[i] === 3 ? 1 - t : n === 1 && B.R[i] === 3 ? t : 0;
+      V.set(mix(ax, B.P[j], t) + pc * apart + c.x * air * 5, mix(ay, B.P[j + 1] + land, t) + c.y * air * 3.2, mix(az + rowA * .3, B.P[j + 2] + rowB * .3, t) + c.z * air * 5);
       if (push > .01) {                                                                 // tiles rise toward the pointer
         const x = V.x - O.x, y = V.y - O.y, z = V.z - O.z, k = x * D.x + y * D.y + z * D.z, e = (x - D.x * k) ** 2 + (y - D.y * k) ** 2 + (z - D.z * k) ** 2;
         if (e < 1.6) V.addScaledVector(D, -Math.exp(-e * 3.2) * .55 * push);
