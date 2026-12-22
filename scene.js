@@ -15,17 +15,17 @@ const LOOK = [
   { glow: '#ff6b35', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#b8afa3'] },
   { glow: '#4da3ff', tiles: ['#f4efe6', '#ff6b35'] },
   { glow: '#a98bff', tiles: ['#4a443e', '#b8afa3', '#f4efe6', '#ff6b35'] },
-  { glow: '#4ecbd6', tiles: ['#ff6b35', '#f4efe6', '#9fdfe6'] },
   { glow: '#4d6bff', tiles: ['#f4efe6', '#ff6b35', '#b8afa3'] },
   { glow: '#ffb238', tiles: ['#f4efe6', '#ff6b35', '#4a443e', '#ffc93c'] },
   { glow: '#ffc93c', tiles: ['#ffc93c', '#ff6b35', '#f4efe6'] },
   { glow: '#35c98a', tiles: ['#f4efe6', '#b8afa3', '#4a443e', '#ddd6ca'] },
   { glow: '#ff6b35', tiles: ['#ff6b35', '#f4efe6', '#ff9a73'] },
+  { glow: '#4ecbd6', tiles: ['#ff6b35', '#f4efe6', '#9fdfe6'] },
   { glow: '#ff8d70', tiles: ['#f4efe6', '#ff6b35'] },
   { glow: '#4da3ff', tiles: ['#0a66c2', '#f4efe6'] },                                    // LinkedIn and Substack logos, from the contact cards
   { glow: '#ff6719', tiles: ['#ff6719'] },
 ];
-const FILE = 7;                                                                         // the section with the rule check
+const FILE = 6;                                                                         // the section with the rule check
 // The insurtech file, one step at a time: the words, and how the four marked rows of the file light up
 const ROWS = ['#ffc93c', '#6fd6a0', '#ff5b35', '#ff6b35'];                              // warning, pass, missing, signature
 const STEP = [
@@ -47,7 +47,7 @@ const say = (el, text) => {
   el.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'word'; s.style.setProperty('--i', i); s.textContent = w; return [s, ' ']; }));
 };
 
-// The journey on the first screen: each year tells one part of the story and builds that work in the 3D room.
+// The journey, in Experience: each year tells one part of the story and builds that work in the 3D room.
 // It plays once by itself. Picking a year, or leaving the section, hands control back to the visitor.
 const TALE = [
   ['I trained as an engineer, then joined a startup and helped take a fintech product from idea to launch.', '#finance', 'See this work'],
@@ -63,7 +63,7 @@ let tell = -1;                                                                  
   const show = i => {
     at = i; clock = 0; say($('#tale'), TALE[i][0]); $('#part').href = TALE[i][1]; $('#part').textContent = TALE[i][2];
     years.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('past', k < i); });
-    box.style.setProperty('--at', i / END); tell = i === END ? -1 : secs.indexOf($(TALE[i][1]));
+    box.style.setProperty('--at', i / END); tell = i === END ? 0 : secs.indexOf($(TALE[i][1]));
   };
   years.forEach((b, i) => b.addEventListener('click', () => { playing = false; show(i); }));
   box.addEventListener('pointerenter', e => held = e.pointerType === 'mouse'); box.addEventListener('pointerleave', () => held = false);
@@ -71,30 +71,25 @@ let tell = -1;                                                                  
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) { tell = -1; if (at) playing = false; } }, { threshold: .6 }).observe(box);
   let first = true;
   setInterval(() => {
-    if (!playing || !seen || here > 0 || held || document.hidden || ++clock < (first ? 12 : 26)) return;   // quarter seconds: the rocket gets a moment, then each part about six seconds
+    if (!playing || !seen || secs[here]?.id !== 'experience' || held || document.hidden || ++clock < (first ? 12 : 26)) return;   // quarter seconds: the steps get a moment, then each part about six seconds
     if (first) { first = false; show(0); } else if (at < END) show(at + 1); else playing = false;
   }, 250);
 }
 
-// Categories: a project has to match every one that is switched on. While any is on, Next visits only the matches.
-let picked = -1, route = null;                                                          // the object of a single match, and the sections Next may visit
-{ const chips = [...document.querySelectorAll('[data-tag]')], rows = [...$('#finds').children], on = new Set();
-  const fits = (r, tags) => tags.every(t => r.dataset.tags.split(' ').includes(t));
-  const update = () => {
-    const was = new Map(rows.filter(r => !r.hidden).map(r => [r, r.getBoundingClientRect().top]));
-    const left = rows.filter(r => r.hidden = !fits(r, [...on])).length, hits = rows.filter(r => !r.hidden), home = r => secs.indexOf($(r.firstChild.getAttribute('href')));
-    for (const b of chips) { const t = b.dataset.tag; b.setAttribute('aria-pressed', on.has(t)); b.disabled = !on.has(t) && !rows.some(r => fits(r, [...on, t])); }
-    $('#found span').textContent = !on.size ? 'Pick any that matter to you.' : hits.length === 1 ? 'One match. Next goes straight to it.' : `${hits.length} matches. Next takes you through them.`;
-    $('#clear').hidden = !on.size; picked = hits.length === 1 ? home(hits[0]) : -1;
-    route = left ? [...secs.keys()].filter(i => !rows.some(r => r.hidden && home(r) === i)) : null;
-    if (!still) for (const r of hits) {
-      const y = was.has(r) ? was.get(r) - r.getBoundingClientRect().top : 0;
-      if (y || !was.has(r)) r.animate([{ transform: `translateY(${y || 16}px)`, opacity: was.has(r) ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.8,.25,1)' });
-    }
-  };
-  chips.forEach(b => b.addEventListener('click', () => { const t = b.dataset.tag; on.delete(t) || on.add(t); update(); }));
-  $('#clear').addEventListener('click', () => { on.clear(); update(); chips[0].focus({ preventScroll: true }); });
-}
+// Pain points: pick a problem to see where something like it was solved
+const PAIN = [
+  ['At Vertafore, I turned bank payment rules into clear requirements. We delivered early.', '#work'],
+  ['I mapped manual work in four countries, and we moved it onto one platform.', '#aid'],
+  ['At actyv.ai, I helped take sign-up, billing and contracts from idea to live.', '#finance'],
+  ['I built MeetPilot, which turns a meeting into tracked tasks. A person approves each one.', '#meetpilot'],
+  ['At Vertafore, I got Legal, Risk and engineering to agree on trade-offs.', '#work'],
+];
+let picked = -1;                                                                        // the object for the chosen problem
+const pains = PAIN.map((_, i) => $('#pain' + i));
+pains.forEach((b, i) => b.addEventListener('click', () => {
+  picked = secs.indexOf($(PAIN[i][1])); say($('#cure'), PAIN[i][0]); $('#how').href = PAIN[i][1]; $('#how').hidden = false;
+  pains.forEach((x, k) => x.setAttribute('aria-pressed', k === i));
+}));
 
 let sense = 0, gap = 0;
 const senses = SENSE.map((_, i) => $('#sense' + i));
@@ -272,7 +267,7 @@ function start() {
   }, [6, 6, 1]);
 
   // ---------- pack every arrangement into flat arrays, ordered left to right so tiles sweep across ----------
-  const shapes = [rocket, jigsaw, steps, lens, shield, homes, coins, file, bubble, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
+  const shapes = [rocket, jigsaw, steps, shield, homes, coins, file, bubble, lens, letter, logo('#linkedin', true), logo('#substack')].map((make, si) => {
     const list = make().slice(0, N).map(t => ({ ...t, k: t.p[0] + rnd() * 2.4 })), real = list.length;
     while (list.length < N) { const t = list[Math.floor(rnd() * real)]; list.push({ ...t, s: [0, 0, 0], row: -1 }); }
     list.sort((a, b) => a.k - b.k);
@@ -323,12 +318,11 @@ function start() {
     for (let i = 0; i < secs.length - 1; i++) { const a = i ? secs[i].offsetTop : from, b = secs[i + 1].offsetTop; if (y >= a) s = i + clamp((y - a) / (b - a)); }
     return scrollY + innerHeight >= document.documentElement.scrollHeight - 4 ? secs.length - 1 : s;
   };
-  const FIND = secs.indexOf($('#find'));
+  const FIND = secs.indexOf($('#find')), STORY = secs.indexOf($('#experience'));
   let aimed = 0, since = -1e4;                                                            // where the last press was heading, so quick presses add up
   const go = d => {
     let i = performance.now() - since < 1000 ? aimed : here;
-    do i = (i + d + secs.length) % secs.length; while (route && !route.includes(i));
-    aimed = i; since = performance.now(); secs[i].scrollIntoView();
+    aimed = i = (i + d + secs.length) % secs.length; since = performance.now(); secs[i].scrollIntoView();
   };
   $('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
 
@@ -359,11 +353,36 @@ function start() {
     for (const n of ['pointerenter', 'focus']) b.addEventListener(n, () => peek = END + 1 + i);
     for (const n of ['pointerleave', 'blur']) b.addEventListener(n, () => peek = -1);
   });
-  document.querySelectorAll('.jobs a').forEach(b => {                                       // and a job builds what was made there
+  document.querySelectorAll('.jobs a,.doors a').forEach(b => {                                       // and a job builds what was made there
     const i = secs.indexOf($(b.getAttribute('href')));
     for (const n of ['pointerenter', 'focus']) b.addEventListener(n, () => peek = i);
     for (const n of ['pointerleave', 'blur', 'click']) b.addEventListener(n, () => peek = -1);
   });
+  // Category cards: each shows its own object in small. Choosing one moves the camera in and opens it; the button in the room comes back out.
+  const doors = [...document.querySelectorAll('.doors a')], out = $('#out'); let diving = -1, zoom = 0, from = null;
+  const dive = (i, then) => {
+    if (diving >= 0) return;
+    if (still) { secs[i].scrollIntoView(); return then(); }
+    diving = i; document.body.classList.add('dive');
+    setTimeout(() => { secs[i].scrollIntoView({ behavior: 'instant' }); document.body.classList.remove('dive'); then(); setTimeout(() => diving = -1, 250); }, 650);
+  };
+  doors.forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); from = a; const el = $(a.getAttribute('href'));
+    dive(secs.indexOf(el), () => { const t = el.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); history.replaceState(null, '', a.getAttribute('href')); });
+  }));
+  out.addEventListener('click', () => dive(0, () => { (from || doors[0]).focus({ preventScroll: true }); history.replaceState(null, '', location.pathname); }));
+  {
+    const px = 360; renderer.setPixelRatio(1); renderer.setSize(px, px, false); camera.aspect = 1; camera.updateProjectionMatrix(); camera.position.set(0, 2.4, 16); camera.lookAt(0, 0, 0);
+    mirror.visible = flame.visible = false; spin.rotation.y = -.4; const m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3(), z = new THREE.Vector3(), c = new THREE.Color();
+    for (const a of doors) {
+      const S = shapes[secs.indexOf($(a.getAttribute('href')))]; let top = 0; for (let i = 0; i < N; i++) if (S.S[i * 3]) top = Math.max(top, S.P[i * 3 + 1]);
+      for (let i = 0; i < N; i++) { const j = i * 3; mesh.setMatrixAt(i, m.compose(v.fromArray(S.P, j), q.setFromEuler(e.set(0, S.Y[i], S.Z[i])), z.fromArray(S.S, j))); mesh.setColorAt(i, c.fromArray(S.C, j)); }
+      mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true; stage.position.y = -(top + FLOOR) / 2; renderer.render(scene, camera);
+      const to = a.querySelector('canvas'); to.width = to.height = px; to.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    }
+    mirror.visible = true; size();
+  }
   let hop = null;                                                              // hop: a direct change from object a to object n, whatever lies between
   let s = goal(), shown = -1, last = 0, T = 0;
   mesh.setColorAt(0, K); for (let i = 0; i < FL; i++) flame.setColorAt(i, K.set(['#ffd45e', '#ff9a4a', '#ff6b35'][i % 3])); mirror.instanceColor = mesh.instanceColor;
@@ -371,13 +390,14 @@ function start() {
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!still) T += dt;
     const ease = k => still ? 1 : 1 - Math.exp(-dt * k);
-    const page = goal(), show = peek >= 0 ? peek : here < 1 ? tell : here === FIND ? picked : -1, dest = show < 0 ? Math.round(page) : show;
+    const page = goal(), show = diving >= 0 ? diving : peek >= 0 ? peek : here === STORY ? tell : here === FIND ? picked : -1, dest = show < 0 ? Math.round(page) : show;
     if (!hop && show >= 0 && Math.round(s) !== show) hop = { a: Math.round(s), n: show, t: 0 };
     if (hop) {
       hop.t = still ? 1 : Math.min(1, hop.t + dt * .72);
       if (hop.t === 1) { s = hop.n; hop = dest === s ? null : { a: s, n: dest, t: 0 }; }
     } else if (show < 0) s = Math.abs(page - s) > 1.2 ? page - Math.sign(page - s) * .8 : mix(s, page, ease(7));        // long jumps skip the objects in between
     const a = hop ? hop.a : Math.min(END, Math.floor(s)), n = hop ? hop.n : Math.min(END, a + 1), raw = hop ? hop.t : clamp((s - a - .22) / .7), f = still ? Math.round(raw) : raw, g = smooth(f), A = shapes[a], B = shapes[n];
+    zoom = mix(zoom, diving < 0 ? 0 : diving ? 5 : -5, ease(diving < 0 ? 2.6 : 3.4));                                  // move closer on the way in, step back on the way out
     ptr.x = mix(ptr.x, ptr.tx, ease(5)); ptr.y = mix(ptr.y, ptr.ty, ease(5));
     if (f > .1 && f < .9 && drag === null) turnTo = Math.round(turnTo / TAU) * TAU;
     turn = mix(turn, turnTo, ease(9));
@@ -390,11 +410,11 @@ function start() {
     $('#bar').style.transform = `scaleX(${page / END})`;
     const near = f > .5 ? n : a;
     if (near !== shown) { shown = near; $('#name').textContent = (secs[near] || cards[near - END - 1]).dataset.name; }
-    if (Math.round(page) !== here) { here = Math.round(page); $('#prev').disabled = !here; $('#next').textContent = here === END ? 'Start ↑' : 'Next →'; }
+    if (Math.round(page) !== here) { here = Math.round(page); $('#prev').disabled = !here; out.hidden = !here; $('#next').textContent = here === END ? 'Start ↑' : 'Next →'; }
 
     const p = spots[a], q = spots[n]; stage.position.set(mix(p[0], q[0], g), mix(p[1], q[1], g), 0); stage.scale.setScalar(mix(p[2], q[2], g));
     spin.rotation.y = turn - .4 + Math.sin(T * .4) * .1 + ptr.x * .2;
-    camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * .7); camera.lookAt(0, .35, 0);
+    camera.position.x = ptr.x * .5; camera.position.y = 2.4 + ptr.y * .4; camera.position.z = 16 - (still ? 0 : Math.sin(g * Math.PI) * .7) - zoom; camera.lookAt(0, .35, 0);
     const hover = still ? 0 : .45 + Math.sin(T * 1.6) * .09, lift = a === 0 ? f * f * 7 + hover : 0, land = n === 0 ? hover + (1 - f) ** 2 * 5 : 0;           // the rocket hovers, then leaves as you scroll
 
     burst = Math.max(0, burst - dt * .75); const fly = smooth(burst);

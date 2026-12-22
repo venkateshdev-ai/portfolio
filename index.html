@@ -12,6 +12,7 @@
 </head><body>
 <nav aria-label="Main"><a class="me" href="#top" aria-label="Back to the start"><b>VMD</b><span>Venkateshvaran Mohan Dass</span></a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
 <aside id="room" aria-label="3D showroom">
+<button id="out" hidden>← All categories</button>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="menu" role="dialog" aria-label="All sections" hidden></div>
 <div class="plate"><p id="name">Ready to launch</p><button id="open" aria-expanded="false" aria-controls="menu">Menu</button><button id="prev" aria-label="Previous section">←</button><button id="next">Next →</button><i id="bar"></i></div>
@@ -21,12 +22,14 @@
 <p class="part open">Open to product roles</p>
 <h1><span>Hello.</span> I’m a product manager who takes ideas to launch.</h1>
 <p>Certified Product Owner in Vancouver, with 6+ years in product.</p>
-<div id="journey" role="group" aria-label="My journey">
-<div class="rail"><i></i><button id="year0" aria-pressed="true">2018</button><button id="year1" aria-pressed="false">2021</button><button id="year2" aria-pressed="false">2022</button><button id="year3" aria-pressed="false">2025</button><button id="year4" aria-pressed="false">Next</button></div>
-<p id="tale">I trained as an engineer, then joined a startup and helped take a fintech product from idea to launch.</p>
-<a id="part" href="#finance">See this work</a>
+<div class="doors">
+<a href="#work"><canvas width="1" height="1" aria-hidden="true"></canvas><b>Insurance</b><span>Work</span></a>
+<a href="#aid"><canvas width="1" height="1" aria-hidden="true"></canvas><b>Non-profit</b><span>Work</span></a>
+<a href="#finance"><canvas width="1" height="1" aria-hidden="true"></canvas><b>Fintech</b><span>Work</span></a>
+<a href="#projects"><canvas width="1" height="1" aria-hidden="true"></canvas><b>Insurtech</b><span>Project</span></a>
+<a href="#meetpilot"><canvas width="1" height="1" aria-hidden="true"></canvas><b>AI</b><span>Project</span></a>
+<a href="#sense"><canvas width="1" height="1" aria-hidden="true"></canvas><b>Product sense</b><span>How I think</span></a>
 </div>
-<p class="go"><a class="btn" href="#find">View my work</a> <a class="btn alt" href="https://www.linkedin.com/in/venkateshvaran">LinkedIn</a></p>
 </div></section>
 
 <section id="sense" data-name="Product sense"><div>
@@ -43,6 +46,11 @@
 
 <section id="experience" data-name="Experience"><div>
 <h2>Experience</h2>
+<div id="journey" role="group" aria-label="My journey">
+<div class="rail"><i></i><button id="year0" aria-pressed="true">2018</button><button id="year1" aria-pressed="false">2021</button><button id="year2" aria-pressed="false">2022</button><button id="year3" aria-pressed="false">2025</button><button id="year4" aria-pressed="false">Next</button></div>
+<p id="tale">I trained as an engineer, then joined a startup and helped take a fintech product from idea to launch.</p>
+<a id="part" href="#finance">See this work</a>
+</div>
 <ul class="jobs">
 <li><a href="#meetpilot"><b>Digitec Innovation</b><span>2025 to now</span><i>Product Manager (volunteer)</i></a></li>
 <li><a href="#work"><b>Vertafore</b><span>2022 to 2023</span><i>Product Owner II</i></a></li>
@@ -50,20 +58,6 @@
 <li><a href="#finance"><b>V7Lancers</b><span>2018 to 2021</span><i>Product Owner and Business Analyst</i></a></li>
 </ul>
 <p class="small">MBA, University Canada West. Certified Scrum Product Owner.</p>
-</div></section>
-
-<section id="find" data-name="Find what fits"><div>
-<h2>What are you hiring for?</h2>
-<div class="call wrap" role="group" aria-label="Industry"><em>Industry</em><button data-tag="insurance" id="find-insurance" aria-pressed="false">Insurance</button><button data-tag="fintech" id="find-fintech" aria-pressed="false">Fintech</button><button data-tag="nonprofit" id="find-nonprofit" aria-pressed="false">Non-profit</button><button data-tag="ai" id="find-ai" aria-pressed="false">AI</button></div>
-<div class="call wrap" role="group" aria-label="Type of work"><em>Type of work</em><button data-tag="new" id="find-new" aria-pressed="false">New products</button><button data-tag="payments" id="find-payments" aria-pressed="false">Payments</button><button data-tag="rules" id="find-rules" aria-pressed="false">Rules and compliance</button><button data-tag="connect" id="find-connect" aria-pressed="false">Integrations</button><button data-tag="research" id="find-research" aria-pressed="false">User research</button></div>
-<p id="found" class="small"><span role="status">Pick any that matter to you.</span> <button id="clear" hidden>Clear</button></p>
-<ul class="jobs" id="finds">
-<li data-tags="insurance payments rules"><a href="#work"><b>Insurance payments</b><span>Work</span><i>Vertafore</i></a></li>
-<li data-tags="nonprofit new connect research"><a href="#aid"><b>Help for displaced people</b><span>Work</span><i>Norwegian Refugee Council</i></a></li>
-<li data-tags="fintech new payments research"><a href="#finance"><b>Supply chain financing</b><span>Work</span><i>actyv.ai</i></a></li>
-<li data-tags="insurance ai new rules"><a href="#projects"><b>MeetPilot Underwriting</b><span>Project</span><i>Insurance calls checked against Ontario rules</i></a></li>
-<li data-tags="ai new connect"><a href="#meetpilot"><b>MeetPilot</b><span>Project</span><i>Meetings turned into approved tasks</i></a></li>
-</ul>
 </div></section>
 
 <section id="work" data-name="Insurance payments"><div>
@@ -104,6 +98,19 @@
 <h2>MeetPilot</h2>
 <p>Turns a meeting into tracked tasks. A person approves each one before it reaches Jira, Asana or Trello.</p>
 <p class="go"><a class="btn" href="https://github.com/venkateshdev-ai/meetpilot-phase2">See the code</a></p>
+</div></section>
+
+<section id="find" data-name="Pain points"><div>
+<h2>What’s slowing your team down?</h2>
+<div class="call wrap" role="group" aria-label="Pick a problem">
+<button id="pain0" aria-pressed="false">A deadline set by regulators</button>
+<button id="pain1" aria-pressed="false">Too much manual work</button>
+<button id="pain2" aria-pressed="false">An idea that needs launching</button>
+<button id="pain3" aria-pressed="false">Follow-ups lost after meetings</button>
+<button id="pain4" aria-pressed="false">Teams that can’t agree</button>
+</div>
+<p id="cure" class="box" aria-live="polite">Pick one to see how I solved something like it.</p>
+<p class="go"><a class="btn" href="#contact">Tell me about yours</a> <a id="how" href="#work" hidden>See how</a></p>
 </div></section>
 
 <section id="contact" data-name="Let’s talk"><div>
