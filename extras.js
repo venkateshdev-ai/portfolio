@@ -34,7 +34,8 @@ if (SETTINGS.clarityId) {
   cookies(saved === 'granted' ? 'granted' : 'denied');
   const s = document.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/' + SETTINGS.clarityId; document.head.append(s);
 
-  const ask = $('#cookies'); ask.hidden = !!saved;
+  const ask = $('#cookies');                                                            // ask once the visitor has moved past the first screen, so the cards stay clear
+  if (!saved) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) { ask.hidden = false; io.disconnect(); } }, { rootMargin: '-55% 0px 0px' }).observe($('#top'));
   ask.addEventListener('click', e => {
     const v = e.target.dataset.v; if (!v) return;
     ask.hidden = true; cookies(v); try { localStorage.setItem('cookies', v); } catch {}
