@@ -1,113 +1,81 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Venkateshvaran Mohan Dass, product manager</title>
-<meta name="claude:search" content="Interactive 3D portfolio of a product manager and product owner. A clean off-white page sits beside a dark neon room where small tiles build a new object for each section: a floating robot, an AI chip, turning gears, a shield, houses, coins, a robot in a graduation cap, a file, a robot face in a speech bubble and an envelope. Visitors can drag to turn each object, open a menu that previews each object, move with arrow keys, pick a product skill to see an example, and follow a sample insurance call from call to decision. Also known as a Three.js resume site or creative portfolio.">
-<meta name="description" content="Product manager and product owner. An interactive 3D portfolio of experience, work and projects.">
+<meta name="description" content="Product manager and product owner. Walk around a small 3D world to see my experience, work and AI projects.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141210'/%3E%3Cpath d='M9 9l7 14 7-14' fill='none' stroke='%23ff6b35' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#93d9ff">
+<link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b2350'/%3E%3Cpath d='M9 9l7 14 7-14' fill='none' stroke='%23ffcb3d' stroke-width='4'/%3E%3C/svg%3E">
 <meta property="og:title" content="Venkateshvaran Mohan Dass, product manager">
-<meta property="og:description" content="I’m a product manager who takes ideas to launch.">
+<meta property="og:description" content="I’m a product person who takes ideas to launch.">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<nav aria-label="Main"><a class="me" href="#top" aria-label="Back to the start"><b>VMD</b><span>Venkateshvaran Mohan Dass</span></a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
-<aside id="room" aria-label="3D showroom">
-<button id="out" hidden>← All categories</button>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="menu" role="dialog" aria-label="All sections" hidden></div>
-<div class="plate"><p id="name">Ready to launch</p><button id="open" aria-expanded="false" aria-controls="menu">Menu</button><button id="prev" aria-label="Previous section">←</button><button id="next">Next →</button><i id="bar"></i></div>
-</aside>
+<header><a class="me" href="#top">Venkateshvaran Mohan Dass</a><nav aria-label="Main"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav></header>
 <main>
-<section id="top" data-name="Ready to launch"><div>
-<p class="part open">Open to product roles</p>
-<h1><span>Hello.</span> I’m a product manager who takes ideas to launch.</h1>
-<p>I’ve worked on products in insurance, fintech and non-profit, and finished my MBA. Now I’m building AI projects, and looking for my next product role.</p>
-<div class="doors">
-<a href="#work"><b>Insurance</b><span>Work</span></a>
-<a href="#aid"><b>Non-profit</b><span>Work</span></a>
-<a href="#finance"><b>Fintech</b><span>Work</span></a>
-<a href="#projects"><b>Insurtech</b><span>Project</span></a>
-<a href="#meetpilot"><b>AI</b><span>Project</span></a>
-<a href="#sense"><b>Product sense</b><span>How I think</span></a>
-</div>
+<section id="top"><div>
+<p class="tag">Open to product roles</p>
+<h1>Hello. I’m a product person.</h1>
+<p>I take ideas to launch.</p>
+<button class="look" id="look-sense" data-open="sense">How I think</button>
 </div></section>
 
-<section id="sense" data-name="Product sense"><div>
-<h2>Product sense</h2>
-<div class="call wrap" role="group" aria-label="Pick a product skill">
-<button id="sense0" aria-pressed="true">Find the real problem</button>
-<button id="sense1" aria-pressed="false">Cut the scope</button>
-<button id="sense2" aria-pressed="false">Weigh the trade-off</button>
-<button id="sense3" aria-pressed="false">Follow the evidence</button>
-</div>
-<p id="proof" class="box" aria-live="polite">Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.</p>
-<p class="go"><a id="see" href="#aid">See where</a></p>
+<section id="experience"><div>
+<p class="tag">Experience</p>
+<h2>I did the work.</h2>
+<p>6+ years in product, across insurance, fintech and non-profit.</p>
+<button class="look" id="look-jobs" data-open="jobs">See my jobs</button>
 </div></section>
 
-<section id="experience" data-name="Experience"><div>
-<h2>Experience</h2>
-<div id="journey" role="group" aria-label="My journey">
-<div class="rail"><i></i><button id="year0" aria-pressed="true">Product</button><button id="year1" aria-pressed="false">Work</button><button id="year2" aria-pressed="false">MBA</button><button id="year3" aria-pressed="false">AI</button><button id="year4" aria-pressed="false">Next</button></div>
-<p id="tale">I’m a product person. I find the real problem, then help the team build the right thing.</p>
-<a id="part" href="#sense">How I think</a>
-</div>
-<ul class="jobs">
-<li><a href="#meetpilot"><b>Digitec Innovation</b><span>2025 to now</span><i>Product Manager (volunteer)</i></a></li>
-<li><a href="#work"><b>Vertafore</b><span>2022 to 2023</span><i>Product Owner II</i></a></li>
-<li><a href="#aid"><b>Advanced Millennium Technologies</b><span>2021 to 2022</span><i>Product Owner and Business Analyst</i></a></li>
-<li><a href="#finance"><b>V7Lancers</b><span>2018 to 2021</span><i>Product Owner and Business Analyst</i></a></li>
-</ul>
-<p class="small">6+ years in product. Certified Scrum Product Owner.</p>
-</div></section>
-
-<section id="work" data-name="Insurance payments"><div>
-<p class="part">Work: Vertafore, US and Canada</p>
+<section id="work"><div>
+<p class="tag">Work: Vertafore</p>
 <h2>Insurance payments</h2>
-<dl class="story"><dt>Problem</dt><dd>Billing and payments for insurance teams in the US and Canada, with bank payment rules due by a fixed deadline.</dd><dt>What I did</dt><dd>Turned the rules into requirements, and got Legal, Risk and engineering to agree on trade-offs.</dd><dt>Result</dt><dd><b>Delivered early</b>On a product line with about US$20M in yearly revenue.</dd></dl>
+<p>Delivered early, on a product line with about US$20M in yearly revenue.</p>
+<button class="look" id="look-payments" data-open="payments">Look inside</button>
 </div></section>
 
-<section id="aid" data-name="Help for displaced people"><div>
-<p class="part">Work: Norwegian Refugee Council</p>
+<section id="aid"><div>
+<p class="tag">Work: Norwegian Refugee Council</p>
 <h2>Help for displaced people</h2>
-<dl class="story"><dt>Problem</dt><dd>Staff in four countries relied on manual work and workarounds.</dd><dt>What I did</dt><dd>Mapped how each team worked. Chose proven tools over custom builds.</dd><dt>Result</dt><dd><b>4 countries, 1 platform</b>Live in every country programme, with a self-service app.</dd></dl>
+<p>4 countries, 1 platform.</p>
+<button class="look" id="look-relief" data-open="relief">Look inside</button>
 </div></section>
 
-<section id="finance" data-name="Supply chain financing"><div>
-<p class="part">Work: actyv.ai</p>
+<section id="finance"><div>
+<p class="tag">Work: actyv.ai</p>
 <h2>Supply chain financing</h2>
-<dl class="story"><dt>Problem</dt><dd>A new fintech needed sign-up, billing and contracts from scratch.</dd><dt>What I did</dt><dd>Used customer interviews and funnel data to decide what came first.</dd><dt>Result</dt><dd><b>From idea to live</b>Sign-up, billing and contracts all launched.</dd></dl>
+<p>From idea to live.</p>
+<button class="look" id="look-supply" data-open="supply">Look inside</button>
 </div></section>
 
-<section id="mba" data-name="MBA"><div>
-<p class="part">2023 to 2025</p>
-<h2>Then I did my MBA</h2>
-<p>At University Canada West in Vancouver, after more than five years in product.</p>
-<p class="go"><a class="btn" href="#projects">What I’m building now</a></p>
+<section id="mba"><div>
+<p class="tag">2023 to 2025</p>
+<h2>Then I did my MBA.</h2>
+<p>At University Canada West in Vancouver.</p>
 </div></section>
 
-<section id="projects" data-name="MeetPilot Underwriting"><div>
-<p class="part">Building my AI skills: insurance</p>
-<h2>MeetPilot Underwriting</h2>
-<p>A broker’s call can miss facts the underwriter needs. MeetPilot checks the call against Ontario rules and shows what’s missing.</p>
-<div class="call wrap flow" role="group" aria-label="Follow one sample call">
-<button id="step0" aria-pressed="true">Call</button>
-<button id="step1" aria-pressed="false">Facts</button>
-<button id="step2" aria-pressed="false">Rules</button>
-<button id="step3" aria-pressed="false">Decision</button>
-</div>
-<p id="step" class="box" aria-live="polite">“One at-fault accident in 2024.” “$2 million liability is good.” Nobody mentions uninsured cover.</p>
-<p class="go"><a class="btn" href="https://meetpilot-underwriting.vercel.app/sign-up">Create an account and try it</a> <a href="https://github.com/venkateshdev-ai/meetpilot-underwriting">Code</a></p>
-<p class="small">Work a practice case as a broker, underwriter or reviewer at <a href="https://meetpilot-underwriting.vercel.app/">meetpilot-underwriting.vercel.app</a>. It’s a first version on sample data, not in use by an insurer.</p>
+<section id="projects"><div>
+<p class="tag">Project: insurance and AI</p>
+<h2>Now I’m building with AI.</h2>
+<p>MeetPilot Underwriting shows what’s missing from an insurance call.</p>
+<button class="look" id="look-underwriting" data-open="underwriting">Look inside</button>
 </div></section>
 
-<section id="meetpilot" data-name="MeetPilot"><div>
-<p class="part">Building my AI skills: meetings</p>
+<section id="meetpilot"><div>
+<p class="tag">Project: meetings and AI</p>
 <h2>MeetPilot</h2>
-<p>Turns a meeting into tracked tasks. A person approves each one before it reaches Jira, Asana or Trello.</p>
-<p class="go"><a class="btn" href="https://github.com/venkateshdev-ai/meetpilot-phase2">See the code</a></p>
+<p>Turns a meeting into tracked tasks.</p>
+<button class="look" id="look-meetings" data-open="meetings">Look inside</button>
 </div></section>
 
-<section id="contact" data-name="Let’s talk"><div>
+<section id="next-role"><div>
+<p class="tag">What’s next</p>
+<h2>Next, a product role.</h2>
+<p>In any industry, in BC and Ontario.</p>
+<a class="look" href="#contact">Let’s talk</a>
+</div></section>
+
+<section id="contact"><div>
 <h2>Let’s talk</h2>
 <p>Open to product manager and product owner roles in any industry, in BC and Ontario.</p>
 <div class="cards">
@@ -126,10 +94,61 @@
 <a href="https://venkateshvaran.notion.site/About-me-1ffdabd4e5318035a9e5c0d7e606bde6" aria-label="Notion" title="Notion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg></a></p>
 </div></section>
 </main>
+<footer><button id="prev" aria-label="Back" hidden>←</button><button id="next">Next →</button></footer>
+<dialog id="sense" aria-label="How I think"><button class="shut">← Back</button>
+<h2>How I think</h2>
+<div class="pick" role="group" aria-label="Pick a product skill">
+<button id="sense0" aria-pressed="true" data-say="Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.">Find the real problem</button>
+<button id="sense1" aria-pressed="false" data-say="AI meeting notes was a crowded market. I pointed MeetPilot at what happens after the meeting, and cut the rest.">Cut the scope</button>
+<button id="sense2" aria-pressed="false" data-say="AI is fast but can misread a meeting. In MeetPilot it only suggests, and a person approves.">Weigh the trade-off</button>
+<button id="sense3" aria-pressed="false" data-say="At actyv.ai, I used customer interviews and funnel data to decide what to build next.">Follow the evidence</button>
+</div>
+<p class="say" aria-live="polite">Staff in four countries relied on workarounds. I mapped them, and we launched one platform for all four.</p>
+</dialog>
+<dialog id="jobs" aria-label="My jobs"><button class="shut">← Back</button>
+<h2>My jobs</h2>
+<ul>
+<li><b>Digitec Innovation</b><span>2025 to now</span><i>Product Manager (volunteer)</i></li>
+<li><b>Vertafore</b><span>2022 to 2023</span><i>Product Owner II</i></li>
+<li><b>Advanced Millennium Technologies</b><span>2021 to 2022</span><i>Product Owner and Business Analyst</i></li>
+<li><b>V7Lancers</b><span>2018 to 2021</span><i>Product Owner and Business Analyst</i></li>
+</ul>
+<p>Certified Scrum Product Owner.</p>
+</dialog>
+<dialog id="payments" aria-label="Insurance payments"><button class="shut">← Back</button>
+<h2>Insurance payments</h2>
+<dl><dt>Problem</dt><dd>Billing and payments for insurance teams in the US and Canada, with bank payment rules due by a fixed deadline.</dd><dt>What I did</dt><dd>Turned the rules into requirements, and got Legal, Risk and engineering to agree on trade-offs.</dd><dt>Result</dt><dd><b>Delivered early</b>On a product line with about US$20M in yearly revenue.</dd></dl>
+</dialog>
+<dialog id="relief" aria-label="Help for displaced people"><button class="shut">← Back</button>
+<h2>Help for displaced people</h2>
+<dl><dt>Problem</dt><dd>Staff in four countries relied on manual work and workarounds.</dd><dt>What I did</dt><dd>Mapped how each team worked. Chose proven tools over custom builds.</dd><dt>Result</dt><dd><b>4 countries, 1 platform</b>Live in every country programme, with a self-service app.</dd></dl>
+</dialog>
+<dialog id="supply" aria-label="Supply chain financing"><button class="shut">← Back</button>
+<h2>Supply chain financing</h2>
+<dl><dt>Problem</dt><dd>A new fintech needed sign-up, billing and contracts from scratch.</dd><dt>What I did</dt><dd>Used customer interviews and funnel data to decide what came first.</dd><dt>Result</dt><dd><b>From idea to live</b>Sign-up, billing and contracts all launched.</dd></dl>
+</dialog>
+<dialog id="underwriting" aria-label="MeetPilot Underwriting"><button class="shut">← Back</button>
+<h2>MeetPilot Underwriting</h2>
+<p>A broker’s call can miss facts the underwriter needs. MeetPilot checks the call against Ontario rules and shows what’s missing.</p>
+<div class="pick flow" role="group" aria-label="Follow one sample call">
+<button id="step0" aria-pressed="true" data-say="“One at-fault accident in 2024.” “$2 million liability is good.” Nobody mentions uninsured cover.">Call</button>
+<button id="step1" aria-pressed="false" data-say="MeetPilot pulls out each fact and links it to the line where it was said.">Facts</button>
+<button id="step2" aria-pressed="false" data-say="One warning, one pass, one missing: ask about uninsured cover before quoting.">Rules</button>
+<button id="step3" aria-pressed="false" data-say="MeetPilot suggests an option. The underwriter makes the decision, and every change is logged.">Decision</button>
+</div>
+<p class="say" aria-live="polite">“One at-fault accident in 2024.” “$2 million liability is good.” Nobody mentions uninsured cover.</p>
+<p class="go"><a class="btn" href="https://meetpilot-underwriting.vercel.app/sign-up">Create an account and try it</a> <a href="https://github.com/venkateshdev-ai/meetpilot-underwriting">Code</a></p>
+<p class="small">Work a practice case as a broker, underwriter or reviewer. It’s a first version on sample data, not in use by an insurer.</p>
+</dialog>
+<dialog id="meetings" aria-label="MeetPilot"><button class="shut">← Back</button>
+<h2>MeetPilot</h2>
+<p>Turns a meeting into tracked tasks. A person approves each one before it reaches Jira, Asana or Trello.</p>
+<p class="go"><a class="btn" href="https://github.com/venkateshdev-ai/meetpilot-phase2">See the code</a></p>
+</dialog>
 <div id="cookies" role="region" aria-label="Cookies" hidden><p>Can Microsoft Clarity use cookies to show me what visitors explore?</p><button data-v="granted">Allow</button><button data-v="denied">No thanks</button></div>
+<script src="page.js"></script>
 <script src="three.min.js"></script>
-<script src="scene.js"></script>
-<script src="motion.js"></script>
+<script src="world.js"></script>
 <script src="settings.js"></script>
 <script src="extras.js"></script>
 </body></html>

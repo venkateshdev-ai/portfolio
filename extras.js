@@ -34,14 +34,14 @@ if (SETTINGS.clarityId) {
   cookies(saved === 'granted' ? 'granted' : 'denied');
   const s = document.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/' + SETTINGS.clarityId; document.head.append(s);
 
-  const ask = $('#cookies');                                                            // ask once the visitor has moved past the first screen, so the cards stay clear
+  const ask = $('#cookies');                                                            // ask once the visitor has moved past the first screen, so the hello stays clear
   if (!saved) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) { ask.hidden = false; io.disconnect(); } }, { rootMargin: '-55% 0px 0px' }).observe($('#top'));
   ask.addEventListener('click', e => {
     const v = e.target.dataset.v; if (!v) return;
     ask.hidden = true; cookies(v); try { localStorage.setItem('cookies', v); } catch {}
   });
 
-  // Clarity can't see inside the 3D room, so record what people do there and which sections they reach
+  // Clarity can't see inside the 3D world, so record what people open there and which sections they reach
   const seen = new Set(), wait = {};
   const watch = new IntersectionObserver(list => list.forEach(({ isIntersecting, target: { id } }) => {
     clearTimeout(wait[id]);                                                             // count a section once someone stays on it for a second
@@ -50,10 +50,9 @@ if (SETTINGS.clarityId) {
   document.querySelectorAll('section').forEach(el => watch.observe(el));
   document.addEventListener('click', e => {
     const b = e.target.closest('button,a');
-    if (b?.closest('#menu')) track('menu_' + b.textContent.toLowerCase().replace(/[^a-z]+/g, '_'));
-    else if (b?.id) track('tapped_' + b.id);
+    if (b?.id) track('tapped_' + b.id);
     else if (b?.href?.includes('meetpilot-underwriting.vercel.app')) track('opened_insurtech_app');
-    else if (!b && e.target.closest('#room')) track('touched_3d_object');
+    else if (e.target.id === 'gl') track('touched_3d_object');
   });
 }
 }
