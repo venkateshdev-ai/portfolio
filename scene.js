@@ -62,7 +62,7 @@ function idea() {
       [24, 72, 248, 96, LILAC, 26, g => { text(g, 'Policy payment', 18, 32, 18); bar(g, 18, 54, 150); bar(g, 18, 74, 96); }],
       [24, 188, 248, 40, '#ffffff', 16, g => { bar(g, 18, 20, 70); bar(g, 184, 20, 46); }],
       [24, 250, 248, 62, MINT, 44, g => { tick(g, 88, 31, 17); text(g, 'Paid', 118, 39, 23); }]]],
-    ['Bill into cash', [
+    ['Supply chain finance', [
       [24, 72, 112, 118, '#ffffff', 22, g => { text(g, 'Bill', 56, 32, 18, 'center'); bar(g, 20, 54, 72); text(g, 'US$15K', 56, 97, 22, 'center'); }],
       [184, 84, 92, 92, MINT, 46, g => { text(g, 'US$10K', 46, 46, 19, 'center'); text(g, 'now', 46, 65, 15, 'center', 500); }, 'coin'],
       [24, 224, 248, 86, PEACH, 26, g => { text(g, 'Retailer pays back', 18, 36, 19); text(g, 'later', 18, 62, 19, 'left', 500); tick(g, 216, 54, 16); }]]],

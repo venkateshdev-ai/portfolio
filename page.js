@@ -51,7 +51,7 @@ const pickBook = i => { window.chooseBook ? chooseBook(i) : books.forEach((b, j)
 books.forEach((b, i) => b.addEventListener('click', () => pickBook(i)));
 $('#book-next').addEventListener('click', () => pickBook((books.findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1) % books.length));
 $('#book-talk').addEventListener('click', () => {
-  if (!note.value || note.value === started) note.value = started = `I’d like to talk about ${$('#book-title').textContent}. `;
+  if (!note.value || note.value === started) note.value = started = `I’d like to discuss ${$('#book-title').textContent}. `;
   $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 });
 
