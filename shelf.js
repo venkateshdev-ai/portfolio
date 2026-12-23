@@ -55,6 +55,8 @@ function shelf() {
   // small original pictures for the covers, drawn in a 100 x 100 box
   const ring = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = 5; g.stroke(); };
   const ART = [
+    g => { g.fillStyle = PAPER; g.lineWidth = 5; g.beginPath(); g.arc(50, 44, 25, 2.2, 7.22); g.lineTo(62, 78); g.lineTo(38, 78); g.closePath(); g.fill(); g.stroke(); line(g, 5, [42, 90], [58, 90]); line(g, 5, [50, 4], [50, 10]); line(g, 5, [12, 20], [18, 24]); line(g, 5, [88, 20], [82, 24]); },
+    g => { g.fillStyle = PAPER; g.lineWidth = 5; g.beginPath(); g.rect(44, 30, 42, 42); g.fill(); g.stroke(); ring(g, 36, 51, 23, MINT); g.strokeRect(44, 30, 42, 42); },
     g => { ring(g, 20, 50, 18); line(g, 5, [46, 50], [68, 50]); line(g, 5, [60, 42], [68, 50], [60, 58]); line(g, 8, [80, 38], [88, 31], [88, 69]); },
     g => { g.lineWidth = 6; g.beginPath(); g.arc(50, 50, 30, .5, 5.6); g.stroke(); line(g, 6, [73, 14], [74, 32], [56, 32]); },
     g => { g.globalAlpha = .75; [[36, 36], [64, 36], [36, 64], [64, 64]].forEach(([x, y], i) => ring(g, x, y, 25, [PEACH, MINT, BUTTER, LILAC][i])); g.globalAlpha = 1; },
@@ -65,7 +67,7 @@ function shelf() {
     g => { g.fillStyle = PAPER; g.lineWidth = 5; g.beginPath(); [[41, 12], [59, 12], [59, 34], [72, 50], [72, 90], [28, 90], [28, 50], [41, 34]].forEach(p => g.lineTo(...p)); g.closePath(); g.fill(); g.stroke(); line(g, 5, [28, 62], [72, 62]); },
     g => { line(g, 9, [36, 10], [46, 40]); line(g, 9, [64, 10], [54, 40]); ring(g, 50, 62, 26, BUTTER); line(g, 6, [45, 56], [51, 50], [51, 74]); },
   ];
-  const LOOK = [[MINT, 44, 236], [PAPER, 52, 214], [PEACH, 40, 200], [BUTTER, 56, 226], [PEN, 66, 244], [PAPER, 48, 206], [MINT, 52, 228], [PEACH, 54, 216], [BUTTER, 42, 236]], DEEP = 160;
+  const LOOK = [[BUTTER, 40, 240], [PEACH, 38, 218], [MINT, 37, 236], [PAPER, 43, 214], [PEACH, 34, 200], [BUTTER, 46, 226], [PEN, 54, 244], [PAPER, 40, 206], [MINT, 43, 228], [PEACH, 44, 216], [BUTTER, 36, 236]], DEEP = 160;
   const wrap = (g, s, max) => s.split(' ').reduce((a, w) => { const l = a.at(-1); if (l && g.measureText(l + ' ' + w).width <= max) a[a.length - 1] = l + ' ' + w; else a.push(w); return a; }, []);
 
   let row = 0; const books = list.map((b, i) => {
@@ -73,7 +75,7 @@ function shelf() {
     const on = c === PEN ? '#ffffff' : INK;
     const cover = paint(DEEP, h, g => {
       g.fillStyle = c; g.fillRect(0, 0, DEEP, h); g.strokeStyle = on; g.lineWidth = 3; g.strokeRect(9, 9, DEEP - 18, h - 18); g.fillStyle = INK;
-      g.font = '600 21px Sans3, sans-serif'; const ls = wrap(g, title, DEEP - 40); ls.forEach((l, j) => text(g, l, 20, 38 + j * 23, 21, 'left', 600, on));
+      g.font = '600 21px Sans3, sans-serif'; const ls = wrap(g, title, DEEP - 40), fs = Math.min(21, 21 * (DEEP - 40) / Math.max(...ls.map(l => g.measureText(l).width))); ls.forEach((l, j) => text(g, l, 20, 38 + j * 23, fs, 'left', 600, on));
       g.save(); const k = Math.min(.95, (h - 66 - ls.length * 23) / 100); g.translate(DEEP / 2 - 50 * k, 26 + ls.length * 23 + (h - 66 - ls.length * 23 - 100 * k) / 2 + 6); g.scale(k, k); ART[i](g); g.restore();
       g.font = '500 11px Sans3, sans-serif'; const w = g.measureText(by).width; text(g, by, 20, h - 20, Math.min(11.5, 11 * (DEEP - 40) / w), 'left', 500, on);
     }, 4);

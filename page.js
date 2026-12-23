@@ -1,25 +1,18 @@
-// The pen drawings, the roadmap cards and their stories, the Next button and the book picker.
+// The pen drawings, the Next button and the book picker.
 {
 const all = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
 // ink and margin notes appear as they come into view
 const seen = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .2 });
-all('.ink-in').forEach(e => seen.observe(e));
-// a card on the roadmap opens its page of the notebook
-function story(k, go) {
-  const s = $('#story'); s.replaceChildren($('#st-' + k).content.cloneNode(true));
-  s.querySelectorAll('.flow, .note').forEach(e => seen.observe(e));
-  all('[data-story]').forEach(b => b.setAttribute('aria-pressed', b.dataset.story === k));
-  if (go) s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-}
-all('[data-story]').forEach(b => b.addEventListener('click', () => { story(b.dataset.story, true); window.clarity?.('event', 'opened_' + b.dataset.story); })); story('bill');
+all('.ink-in, .flow').forEach(e => seen.observe(e));
+all('#roadmap .card').forEach(a => a.addEventListener('click', () => window.clarity?.('event', 'opened_' + a.hash.slice(1))));
 
 // the Next button and the menu highlight
-const stops = all('#roadmap, #story, #experience, #books, #contact'), glide = calm ? 'auto' : 'smooth';
+const stops = all('#roadmap, #experience, #pay, #aid, #bill, #projects, #books, #contact'), glide = calm ? 'auto' : 'smooth';
 function read() {
   document.body.classList.toggle('end', $('#contact').getBoundingClientRect().top < innerHeight * .5);
   const now = all('section').filter(s => s.getBoundingClientRect().top < innerHeight * .4).pop();
-  all('nav a').forEach(a => now && a.hash === '#' + (now.id === 'story' ? 'roadmap' : now.id) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  all('nav a').forEach(a => now && a.hash === '#' + now.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
 $('#next').addEventListener('click', () => (stops.find(s => s.getBoundingClientRect().top > $('header').offsetHeight + 24) || stops.at(-1)).scrollIntoView({ behavior: glide }));
